@@ -80,9 +80,9 @@ function homePickRecordText(r,isNumber){let pred=r.recommendation,actual=r.actua
 async function homePicks(){
  const grid=$("homePickGrid");if(!grid)return;
  try{
-  const results=await Promise.allSettled([get(homePickUrl),get("/racing_forecast_snapshots?select=target_period,source_period,category,position,recommendation,actual,hit,settled_at&settled_at=not.is.null&order=target_period.desc&limit=180"),get("/racing_home_pick_health?select=category,sample_count,hit_rate_pct,random_baseline_pct,shrunk_all_pct,last10_pct,last20_pct,last40_pct,current_miss_streak,max_miss_streak,stability_index_pct,risk_level,model_status"),get("/racing_model_candidate_summary?select=category,candidate,sample_count,hit_rate_pct,recent40_pct,worst_current_miss_streak,worst_historical_miss_streak")]);
+  const results=await Promise.allSettled([get(homePickUrl),get("/racing_forecast_snapshots?select=target_period,source_period,category,position,recommendation,actual,hit,settled_at&settled_at=not.is.null&order=target_period.desc&limit=180"),get("/racing_home_pick_health?select=category,sample_count,hit_rate_pct,random_baseline_pct,shrunk_all_pct,last10_pct,last20_pct,last40_pct,current_miss_streak,max_miss_streak,stability_index_pct,risk_level,model_status")]);
   if(results[0].status!=="fulfilled")throw results[0].reason;
-  const rows=results[0].value,snapshotRows=results[1].status==="fulfilled"?results[1].value:[],healthRows=results[2].status==="fulfilled"?results[2].value:[],candidateRows=results[3].status==="fulfilled"?results[3].value:[];
+  const rows=results[0].value,snapshotRows=results[1].status==="fulfilled"?results[1].value:[],healthRows=results[2].status==="fulfilled"?results[2].value:[],candidateRows=[];
   const optionalIssues=results.slice(1).filter(x=>x.status==="rejected").length;
   const snapshotMap=new Map();snapshotRows.forEach(r=>{if(!snapshotMap.has(r.category))snapshotMap.set(r.category,[]);snapshotMap.get(r.category).push(r)});
   const order=["number_top_4","number_top_5","number_top_6","number_top_7","number_top_8","number_top_9","size","parity","dragon_tiger"];
