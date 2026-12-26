@@ -71,7 +71,7 @@ body{background:radial-gradient(850px 460px at 92% -8%,rgba(44,108,148,.22),tran
   <button class="primary" id="streakReload">刷新实验室</button>
  </div>
  <div class="tablewrap"><table style="min-width:1050px"><thead><tr><th>算法</th><th>玩法</th><th>位置/组</th><th>总命中率</th><th>近100期</th><th>近300期</th><th>当前连挂</th><th>历史最长</th><th>近300最长</th><th>5期以上次数</th><th>8期以上次数</th></tr></thead><tbody id="streakLabRowsBody"><tr><td colspan="11" class="empty">正在读取独立回测指标…</td></tr></tbody></table></div>
- <div class="tiny" style="margin-top:10px">排序优先展示当前连挂、严重连挂次数及历史最长连挂较高的组合，便于识别风险；算法晋级或首页切换仍需通过独立样本外验证，目前不会自动接管推荐。</div>
+ <div class="tiny" style="margin-top:10px">排序优先展示当前连挂、严重连挂次数及历史最长连挂较高的组合，便于识别风险；新算法至少积累200期样本并通过连续两轮样本外验证，才有资格申请晋级；目前不会自动接管首页推荐。</div>
 </div></section>
 <script>
 const API="https://szoxvqduuxwqbhfelgsm.supabase.co/rest/v1",KEY="sb_publishable_EoRo9ljcqc6soixyXVje3A_GJ8phxRK",HEAD={apikey:KEY,Authorization:"Bearer "+KEY};
@@ -101,7 +101,7 @@ function renderStreakLab(){
  const category=$("streakCategory").value,candidate=$("streakCandidate").value;
  const rows=streakLabCache.filter(x=>(!category||x.category===category)&&(!candidate||x.candidate===candidate));
  rows.sort((a,b)=>Number(b.current_miss_streak)-Number(a.current_miss_streak)||Number(b.miss_runs_8plus)-Number(a.miss_runs_8plus)||Number(b.max_miss_streak)-Number(a.max_miss_streak)||Number(a.hit_rate_pct)-Number(b.hit_rate_pct));
- $("streakLabRowsBody").innerHTML=rows.map(x=>'<tr><td>'+(streakCandidateNames[x.candidate]||x.candidate)+'<div class="tiny">样本 '+x.sample_count+'</div></td><td>'+streakCategoryNames[x.category]+'</td><td>'+(x.category==="dragon_tiger"?"第"+x.scope+"组":"第"+x.scope+"位")+'</td><td>'+Number(x.hit_rate_pct||0).toFixed(2)+'%</td><td>'+Number(x.last100_hit_rate_pct||0).toFixed(2)+'% ('+x.last100_count+')</td><td>'+Number(x.last300_hit_rate_pct||0).toFixed(2)+'% ('+x.last300_count+')</td><td style="color:'+(Number(x.current_miss_streak)>=5?"#ff9c9c":"var(--txt)")+'">'+x.current_miss_streak+'期</td><td>'+x.max_miss_streak+'期</td><td>'+x.max_miss_streak_last300+'期</td><td>'+x.miss_runs_5plus+'</td><td>'+x.miss_runs_8plus+'</td></tr>').join("")||'<tr><td colspan="11" class="empty">没有匹配的评估记录</td></tr>';
+ $("streakLabRowsBody").innerHTML=rows.map(x=>'<tr><td>'+(streakCandidateNames[x.candidate]||x.candidate)+'<div class="tiny">样本 '+x.sample_count+'期 · '+(Number(x.sample_count)>=200?'可进入稳定性评估':'样本不足，继续积累')+'</div></td><td>'+streakCategoryNames[x.category]+'</td><td>'+(x.category==="dragon_tiger"?"第"+x.scope+"组":"第"+x.scope+"位")+'</td><td>'+Number(x.hit_rate_pct||0).toFixed(2)+'%</td><td>'+Number(x.last100_hit_rate_pct||0).toFixed(2)+'% ('+x.last100_count+')</td><td>'+Number(x.last300_hit_rate_pct||0).toFixed(2)+'% ('+x.last300_count+')</td><td style="color:'+(Number(x.current_miss_streak)>=5?"#ff9c9c":"var(--txt)")+'">'+x.current_miss_streak+'期</td><td>'+x.max_miss_streak+'期</td><td>'+x.max_miss_streak_last300+'期</td><td>'+x.miss_runs_5plus+'</td><td>'+x.miss_runs_8plus+'</td></tr>').join("")||'<tr><td colspan="11" class="empty">没有匹配的评估记录</td></tr>';
 }
 $("streakCategory").onchange=renderStreakLab;$("streakCandidate").onchange=renderStreakLab;$("streakReload").onclick=streakLab;
 function tr(r){let a=nums(r.numbers);return "<tr><td>"+r.period+"</td><td>"+date(r.draw_at)+"</td><td class='codes'>"+a.map(pad).join(" · ")+"</td><td>"+(a.length===10?a[0]+a[1]:"—")+"</td></tr>"}
