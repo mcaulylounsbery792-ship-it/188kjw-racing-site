@@ -68,6 +68,7 @@ body{background:radial-gradient(850px 460px at 92% -8%,rgba(44,108,148,.22),tran
  <div class="toolbar" style="margin:12px 0">
   <select id="streakCategory"><option value="">全部玩法</option><option value="number_top_4">4码</option><option value="number_top_5">5码</option><option value="number_top_6">6码</option><option value="number_top_7">7码</option><option value="number_top_8">8码</option><option value="number_top_9">9码</option><option value="size">大小</option><option value="parity">单双</option><option value="dragon_tiger">龙虎</option></select>
   <select id="streakCandidate"><option value="">全部算法</option><option value="freq_20">近20期频率</option><option value="freq_40">近40期频率</option><option value="freq_100">近100期频率</option><option value="freq_200">近200期频率</option><option value="recency_40_linear">近40期线性加权</option><option value="recency_100_decay">近100期指数衰减</option><option value="hybrid_20_100">20/100期混合</option></select>
+  <select id="streakScope"><option value="">全部位置/组别</option><option value="home">仅首页当前入选位置</option></select>
   <button class="primary" id="streakReload">刷新实验室</button>
  </div>
  <div class="tablewrap"><table style="min-width:1050px"><thead><tr><th>算法</th><th>玩法</th><th>位置/组</th><th>总命中率</th><th>近100期</th><th>近300期</th><th>当前连挂</th><th>历史最长</th><th>近300最长</th><th>5期以上次数</th><th>8期以上次数</th></tr></thead><tbody id="streakLabRowsBody"><tr><td colspan="11" class="empty">正在读取独立回测指标…</td></tr></tbody></table></div>
@@ -80,30 +81,32 @@ async function get(q){let r=await fetch(API+q,{headers:HEAD,cache:"no-store"});i
 function nums(x){return Array.isArray(x)?x.map(Number).filter(n=>n>=1&&n<=10):[]}
 function tab(id){active=id;document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="history")history();if(id==="freq")frequency();if(id==="omit")omission();if(id==="trend")trend();if(id==="model")model();if(id==="strategy")strategy();if(id==="streaklab")streakLab()}
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-let streakLabCache=[];
+let streakLabCache=[];let streakHomeScope=new Map();
 const streakCategoryNames={number_top_4:"4码",number_top_5:"5码",number_top_6:"6码",number_top_7:"7码",number_top_8:"8码",number_top_9:"9码",size:"大小",parity:"单双",dragon_tiger:"龙虎"};
 const streakCandidateNames={freq_20:"近20期频率",freq_40:"近40期频率",freq_100:"近100期频率",freq_200:"近200期频率",recency_40_linear:"近40期线性加权",recency_100_decay:"近100期指数衰减",hybrid_20_100:"20/100期混合"};
 async function streakLab(){
  const body=$("streakLabRowsBody");if(!body)return;
  try{
   if(!streakLabCache.length)body.innerHTML='<tr><td colspan="11" class="empty">正在读取独立回测指标…</td></tr>';
-  streakLabCache=await get("/racing_streak_lab_metrics?select=candidate,category,scope,sample_count,hit_rate_pct,last100_count,last100_hit_rate_pct,last300_count,last300_hit_rate_pct,current_miss_streak,max_miss_streak,max_miss_streak_last300,miss_runs_5plus,miss_runs_8plus,latest_period,refreshed_at");
+  const [metrics,homePicks]=await Promise.all([get("/racing_streak_lab_metrics?select=candidate,category,scope,sample_count,hit_rate_pct,last100_count,last100_hit_rate_pct,last300_count,last300_hit_rate_pct,current_miss_streak,max_miss_streak,max_miss_streak_last300,miss_runs_5plus,miss_runs_8plus,latest_period,refreshed_at"),get("/racing_home_best_picks?select=category,position")]);
+  streakLabCache=metrics;streakHomeScope=new Map(homePicks.map(x=>[x.category,String(x.position)]));
   const candidates=[...new Set(streakLabCache.map(x=>x.candidate))];
   $("streakLabModels").textContent=candidates.length;
   $("streakLabRows").textContent=streakLabCache.length;
   $("streakLabWorst").textContent=Math.max(0,...streakLabCache.map(x=>Number(x.current_miss_streak||0)))+"期";
   $("streakLabRefresh").textContent=streakLabCache[0]?.refreshed_at?date(streakLabCache[0].refreshed_at):"—";
-  $("streakLabUpdated").textContent="最新评估期 "+(streakLabCache[0]?.latest_period||"—")+" · 独立研究区，不接管首页推荐";
+  const newest=streakLabCache.reduce((m,x)=>String(x.latest_period||"")>m?String(x.latest_period||""):m,"");
+  $("streakLabUpdated").textContent="最新候选评估期 "+(newest||"—")+" · 可单独查看首页当前入选位置 · 不接管首页推荐";
   renderStreakLab();
  }catch(e){body.innerHTML='<tr><td colspan="11" class="empty">实验室暂时无法读取：'+e.message+'</td></tr>'}
 }
 function renderStreakLab(){
- const category=$("streakCategory").value,candidate=$("streakCandidate").value;
- const rows=streakLabCache.filter(x=>(!category||x.category===category)&&(!candidate||x.candidate===candidate));
+ const category=$("streakCategory").value,candidate=$("streakCandidate").value,scopeMode=$("streakScope").value;
+ const rows=streakLabCache.filter(x=>(!category||x.category===category)&&(!candidate||x.candidate===candidate)&&(!scopeMode||(scopeMode==="home"&&String(x.scope)===streakHomeScope.get(x.category))));
  rows.sort((a,b)=>Number(b.current_miss_streak)-Number(a.current_miss_streak)||Number(b.miss_runs_8plus)-Number(a.miss_runs_8plus)||Number(b.max_miss_streak)-Number(a.max_miss_streak)||Number(a.hit_rate_pct)-Number(b.hit_rate_pct));
  $("streakLabRowsBody").innerHTML=rows.map(x=>'<tr><td>'+(streakCandidateNames[x.candidate]||x.candidate)+'<div class="tiny">样本 '+x.sample_count+'期 · '+(Number(x.sample_count)>=200?'可进入稳定性评估':'样本不足，继续积累')+'</div></td><td>'+streakCategoryNames[x.category]+'</td><td>'+(x.category==="dragon_tiger"?"第"+x.scope+"组":"第"+x.scope+"位")+'</td><td>'+Number(x.hit_rate_pct||0).toFixed(2)+'%</td><td>'+Number(x.last100_hit_rate_pct||0).toFixed(2)+'% ('+x.last100_count+')</td><td>'+Number(x.last300_hit_rate_pct||0).toFixed(2)+'% ('+x.last300_count+')</td><td style="color:'+(Number(x.current_miss_streak)>=5?"#ff9c9c":"var(--txt)")+'">'+x.current_miss_streak+'期</td><td>'+x.max_miss_streak+'期</td><td>'+x.max_miss_streak_last300+'期</td><td>'+x.miss_runs_5plus+'</td><td>'+x.miss_runs_8plus+'</td></tr>').join("")||'<tr><td colspan="11" class="empty">没有匹配的评估记录</td></tr>';
 }
-$("streakCategory").onchange=renderStreakLab;$("streakCandidate").onchange=renderStreakLab;$("streakReload").onclick=streakLab;
+$("streakCategory").onchange=renderStreakLab;$("streakCandidate").onchange=renderStreakLab;$("streakScope").onchange=renderStreakLab;$("streakReload").onclick=streakLab;
 function tr(r){let a=nums(r.numbers);return "<tr><td>"+r.period+"</td><td>"+date(r.draw_at)+"</td><td class='codes'>"+a.map(pad).join(" · ")+"</td><td>"+(a.length===10?a[0]+a[1]:"—")+"</td></tr>"}
 async function latest(){let a=await get("/latest_draw?select=period,draw_at,numbers,fetched_at");let d=a[0];if(!d)return;lastSeenPeriod=String(d.period);$("period").textContent="第 "+d.period+" 期";$("latest").textContent=d.period;$("drawTime").textContent="开奖时间："+date(d.draw_at);$("fetchTime").textContent="采集时间："+date(d.fetched_at);let n=nums(d.numbers);$("balls").innerHTML=n.map(x=>'<div class="ball">'+pad(x)+'</div>').join("");if(n.length===10){let s=n[0]+n[1];$("sum").textContent=s;$("oe").textContent=s%2?"单":"双";$("dt").textContent=n[0]>n[1]?"龙":n[0]<n[1]?"虎":"和";$("size").textContent=s>=12?"大":"小"}}
 async function load(){all=await get("/draw_results?select=period,draw_at,numbers&order=draw_at.desc&limit=500");$("total").textContent=all.length;$("recent").innerHTML=all.slice(0,8).map(tr).join("");$("status").textContent="数据库已连接 · 自动刷新"}
