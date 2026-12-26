@@ -5,6 +5,7 @@
 @media(max-width:740px){.strategy-cards{grid-template-columns:1fr}}
 
 .home-picks{margin:14px 0}.home-pick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.home-pick{background:#0a192b;border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}.home-pick.wide{grid-column:1/-1}.home-pick-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}.home-pick-head h3{margin:0;font-size:15px}.home-pick-period{font-size:11px;color:var(--muted)}.home-pick-main{font-size:13px;line-height:1.8}.home-pick-main strong{font-size:18px;color:var(--mint);letter-spacing:.4px}.home-pick-meta{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.home-pick-meta span{font-size:11px;color:var(--muted);background:#10243a;border-radius:7px;padding:5px 7px}.home-pick details{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.home-pick summary{font-size:12px;color:#9bb0c9;cursor:pointer}.home-records{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.home-record{font-size:11px;display:flex;justify-content:space-between;gap:5px;padding:6px 7px;background:#0d2034;border-radius:6px}.home-record .ok{color:var(--mint)}.home-record .miss{color:#ff9c9c}.home-pick-note{font-size:10px;color:var(--muted);margin-top:8px}
+#strategy .toolbar:has(#numberK),#strategy .panel:has(#numberBest),#strategy .panel:has(#dragonBest){display:none!important}
 @media(max-width:740px){.home-pick-grid{grid-template-columns:1fr}.home-pick.wide{grid-column:auto}.home-records{grid-template-columns:1fr 1fr}}
 
 
@@ -130,7 +131,7 @@ async function homePicks(){
   const rows=results[0].value,snapshotRows=results[1].status==="fulfilled"?results[1].value:[],healthRows=results[2].status==="fulfilled"?results[2].value:[],candidateRows=[];
   const optionalIssues=results.slice(1).filter(x=>x.status==="rejected").length;
   const snapshotMap=new Map();snapshotRows.forEach(r=>{if(!snapshotMap.has(r.category))snapshotMap.set(r.category,[]);snapshotMap.get(r.category).push(r)});
-  const order=["number_top_4","number_top_5","number_top_6","number_top_7","number_top_8","number_top_9","size","parity","dragon_tiger"];
+  const order=["size","parity"];
   const map=new Map(rows.map(x=>[x.category,x]));const healthMap=new Map(healthRows.map(x=>[x.category,x]));const candidateMap=new Map();candidateRows.forEach(r=>{if(!candidateMap.has(r.category))candidateMap.set(r.category,[]);candidateMap.get(r.category).push(r)});
   const title={number_top_4:"4码",number_top_5:"5码",number_top_6:"6码",number_top_7:"7码",number_top_8:"8码",number_top_9:"9码",size:"大小唯一最优",parity:"单双唯一最优",dragon_tiger:"龙虎唯一最优"};
   grid.innerHTML=order.map(key=>{
@@ -155,9 +156,10 @@ const forecastNames={number_top_4:"4码",number_top_5:"5码",number_top_6:"6码"
 function forecastValue(x){let v=x.recommendation;if(typeof v==="string"){try{const j=JSON.parse(v);v=j}catch(e){}}return Array.isArray(v)?v.map(pad).join("、"):String(v).replace(/^"|"$/g,"")}
 async function forecastSnapshots(){
  const rows=await get(forecastUrl);
- const live=rows.filter(x=>!x.settled_at);
- const settled=rows.filter(x=>x.settled_at);
- $("forecastSummary").textContent="已保存 "+rows.length+" 条 · 待开奖 "+live.length+" 条 · 已结算 "+settled.length+" 条";
+ const activeRows=rows.filter(x=>x.category==="size"||x.category==="parity");
+ const live=activeRows.filter(x=>!x.settled_at);
+ const settled=activeRows.filter(x=>x.settled_at);
+ $("forecastSummary").textContent="大小、单双已保存 "+activeRows.length+" 条 · 待开奖 "+live.length+" 条 · 已结算 "+settled.length+" 条";
  $("forecastLive").innerHTML=(live.length?live:rows.slice(0,6)).slice(0,9).map(x=>'<div class="forecast-item"><div class="tiny">目标 '+x.target_period+'期 · 来源 '+x.source_period+'期</div><strong>'+forecastValue(x)+'</strong><div class="tiny">'+forecastNames[x.category]+' · '+(x.category==="dragon_tiger"?"第"+x.position+"组":"第"+x.position+"位")+'</div><span class="forecast-status '+(x.settled_at?(x.hit?"hit":"miss"):"wait")+'">'+(x.settled_at?(x.hit?"已命中":"未命中"):"等待开奖")+'</span></div>').join("")||'<div class="empty">尚无预测快照，自动任务将在下一分钟保存。</div>';
  $("forecastRows").innerHTML=rows.slice(0,30).map(x=>'<tr><td>'+x.target_period+'</td><td>'+forecastNames[x.category]+'</td><td>'+(x.category==="dragon_tiger"?"第"+x.position+"组":"第"+x.position+"位")+'</td><td class="codes">'+forecastValue(x)+'</td><td>'+(x.settled_at?(x.hit?'<span style="color:var(--mint)">命中</span>':'<span style="color:#ff9c9c">未命中</span>')+' · '+String(x.actual).replace(/^"|"$/g,""):'<span style="color:var(--gold)">待开奖</span>')+'</td></tr>').join("")||'<tr><td colspan="5" class="empty">暂无预测记录</td></tr>';
 }
@@ -181,7 +183,7 @@ async function researchMonitor(){
  $("auditSaved").textContent=saved.toLocaleString("en-US");
  $("auditRate").textContent=settled?rate.toFixed(1)+"%":"待开奖";
  $("auditBaseline").textContent="各玩法理论基线均值 "+baseline.toFixed(1)+"%";
- $("performanceRows").innerHTML=perf.sort((a,b)=>a.category.localeCompare(b.category)).map(x=>{
+ $("performanceRows").innerHTML=perf.filter(x=>x.category==="size"||x.category==="parity").sort((a,b)=>a.category.localeCompare(b.category)).map(x=>{
   const names={number_top_4:"4码",number_top_5:"5码",number_top_6:"6码",number_top_7:"7码",number_top_8:"8码",number_top_9:"9码",size:"大小",parity:"单双",dragon_tiger:"龙虎"};
   const actual=x.actual_hit_rate_pct==null?null:Number(x.actual_hit_rate_pct);
   const pct=actual==null?"待开奖":actual.toFixed(1)+"%";
