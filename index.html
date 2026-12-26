@@ -141,14 +141,14 @@ async function researchMonitor(){
   const reliability=Number(x.settled_count)>=100?'样本较充分':(Number(x.settled_count)>=30?'继续观察':'样本积累中');
   return '<div class="edge-row"><b>'+ (names[x.category]||x.category) +'</b><div><div class="edge-track"><div class="edge-fill" style="width:'+width+'%"></div></div><small class="tiny">'+x.hit_count+'/'+x.settled_count+'总命中 · 基线 '+Number(x.random_baseline_pct).toFixed(0)+'% · 近30期 '+(x.last30_hit_rate_pct==null?'—':Number(x.last30_hit_rate_pct).toFixed(1)+'%')+' ('+x.last30_count+') · 近100期 '+(x.last100_hit_rate_pct==null?'—':Number(x.last100_hit_rate_pct).toFixed(1)+'%')+' ('+x.last100_count+') · '+reliability+'</small></div><div class="edge-value">'+pct+'<br><small>'+delta+'</small></div></div>';
  }).join("")||'<div class="empty">还没有结算记录</div>';
- const names={"collect-jssc-draws-every-minute":"开奖数据采集","train-racing-model-every-5-minutes":"模型训练检查","refresh-racing-strategy-stats-every-5-minutes":"策略回测刷新","capture-racing-forecast-snapshots-every-minute":"预测留档与开奖结算"};
+ const names={"collect-jssc-draws-every-minute":"下一期开奖监测与采集","train-racing-model-every-5-minutes":"深度模型训练","homepage-best-picks-on-new-draw":"首页最优推荐即时刷新"};
  $("automationRows").innerHTML=jobs.map(x=>{
   const good=x.active&&x.last_status==="succeeded"&&Number(x.failed_24h)===0;
   const state=!x.active?"已停用":(good?"运行正常":"需要检查");
   const cls=!x.active?"bad":(good?"":"warn");
   return '<div class="monitor-row"><div><b>'+ (names[x.jobname]||x.jobname) +'</b><small>'+x.schedule+' · 24小时运行 '+x.runs_24h+' 次 · 失败 '+x.failed_24h+' 次<br>最近运行：'+(x.last_run?date(x.last_run):"暂无")+'</small></div><span class="monitor-state '+cls+'">'+state+'</span></div>';
  }).join("");
- $("monitorUpdated").textContent="最后检查："+date(new Date().toISOString())+" · 数据每分钟自动更新";
+ $("monitorUpdated").textContent="最后检查："+date(new Date().toISOString())+" · 开奖后即时更新，页面每5秒检测";
 }
 
 async function refresh(){try{await Promise.all([latest(),load(),homePicks(),forecastSnapshots(),researchMonitor()]);if(active==="freq")frequency();if(active==="omit")omission();if(active==="trend")trend();if(active==="model")model()}catch(e){$("status").textContent=e.message}}
