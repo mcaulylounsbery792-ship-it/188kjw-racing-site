@@ -116,7 +116,7 @@ async function forecastSnapshots(){
 
 async function researchMonitor(){
  const [perf,jobs,latestDraw]=await Promise.all([
-  get("/racing_forecast_performance?select=category,saved_count,settled_count,hit_count,actual_hit_rate_pct,random_baseline_pct,edge_vs_random_pp,last_saved_at,last_settled_at"),
+  get("/racing_forecast_performance?select=category,saved_count,settled_count,hit_count,actual_hit_rate_pct,random_baseline_pct,edge_vs_random_pp,last_saved_at,last_settled_at,last30_count,last30_hits,last30_hit_rate_pct,last100_count,last100_hits,last100_hit_rate_pct,last300_count,last300_hits,last300_hit_rate_pct"),
   get("/racing_automation_status?select=jobid,jobname,schedule,active,runs_24h,failed_24h,last_run,last_status"),
   get("/draw_results?select=period,draw_at&order=draw_at.desc&limit=1")
  ]);
@@ -138,7 +138,8 @@ async function researchMonitor(){
   const pct=actual==null?"待开奖":actual.toFixed(1)+"%";
   const width=actual==null?0:Math.max(0,Math.min(100,actual));
   const delta=actual==null?"样本不足":((actual-Number(x.random_baseline_pct)>=0?"+":"")+(actual-Number(x.random_baseline_pct)).toFixed(1)+"pp");
-  return '<div class="edge-row"><b>'+ (names[x.category]||x.category) +'</b><div><div class="edge-track"><div class="edge-fill" style="width:'+width+'%"></div></div><small class="tiny">'+x.hit_count+'/'+x.settled_count+'命中 · 基线 '+Number(x.random_baseline_pct).toFixed(0)+'%</small></div><div class="edge-value">'+pct+'<br><small>'+delta+'</small></div></div>';
+  const reliability=Number(x.settled_count)>=100?'样本较充分':(Number(x.settled_count)>=30?'继续观察':'样本积累中');
+  return '<div class="edge-row"><b>'+ (names[x.category]||x.category) +'</b><div><div class="edge-track"><div class="edge-fill" style="width:'+width+'%"></div></div><small class="tiny">'+x.hit_count+'/'+x.settled_count+'总命中 · 基线 '+Number(x.random_baseline_pct).toFixed(0)+'% · 近30期 '+(x.last30_hit_rate_pct==null?'—':Number(x.last30_hit_rate_pct).toFixed(1)+'%')+' ('+x.last30_count+') · 近100期 '+(x.last100_hit_rate_pct==null?'—':Number(x.last100_hit_rate_pct).toFixed(1)+'%')+' ('+x.last100_count+') · '+reliability+'</small></div><div class="edge-value">'+pct+'<br><small>'+delta+'</small></div></div>';
  }).join("")||'<div class="empty">还没有结算记录</div>';
  const names={"collect-jssc-draws-every-minute":"开奖数据采集","train-racing-model-every-5-minutes":"模型训练检查","refresh-racing-strategy-stats-every-5-minutes":"策略回测刷新","capture-racing-forecast-snapshots-every-minute":"预测留档与开奖结算"};
  $("automationRows").innerHTML=jobs.map(x=>{
