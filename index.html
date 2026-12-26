@@ -143,9 +143,10 @@ async function researchMonitor(){
  }).join("")||'<div class="empty">还没有结算记录</div>';
  const names={"collect-jssc-draws-every-minute":"下一期开奖监测与采集","train-racing-model-every-5-minutes":"深度模型训练","homepage-best-picks-on-new-draw":"首页最优推荐即时刷新"};
  $("automationRows").innerHTML=jobs.map(x=>{
+  const running=x.last_status==="running";
   const good=x.active&&x.last_status==="succeeded"&&Number(x.failed_24h)===0;
-  const state=!x.active?"已停用":(good?"运行正常":"需要检查");
-  const cls=!x.active?"bad":(good?"":"warn");
+  const state=!x.active?"已停用":(running?"运行中":(good?"运行正常":"需要检查"));
+  const cls=!x.active?"bad":(running?"warn":(good?"":"warn"));
   return '<div class="monitor-row"><div><b>'+ (names[x.jobname]||x.jobname) +'</b><small>'+x.schedule+' · 24小时运行 '+x.runs_24h+' 次 · 失败 '+x.failed_24h+' 次<br>最近运行：'+(x.last_run?date(x.last_run):"暂无")+'</small></div><span class="monitor-state '+cls+'">'+state+'</span></div>';
  }).join("");
  $("monitorUpdated").textContent="最后检查："+date(new Date().toISOString())+" · 开奖后即时更新，页面每5秒检测";
