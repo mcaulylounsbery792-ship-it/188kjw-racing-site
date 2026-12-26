@@ -16,10 +16,39 @@
 .forecast-status.wait{color:var(--gold)}.forecast-status.hit{background:#123d34;color:var(--mint)}.forecast-status.miss{background:#482b34;color:#ffaaaa}
 @media(max-width:740px){.forecast-live{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Refined research dashboard */
+:root{--panel2:#0b1a2c;--mint-soft:rgba(85,224,181,.12);--blue-soft:rgba(107,169,255,.12)}
+body{background:radial-gradient(850px 460px at 92% -8%,rgba(44,108,148,.22),transparent 62%),radial-gradient(700px 380px at 0% 0%,rgba(43,131,113,.15),transparent 62%),var(--bg)}
+.shell{max-width:1260px;padding-top:25px}
+.head{padding:7px 3px 14px}
+.logo{letter-spacing:.2px}.logo i{text-shadow:0 0 24px rgba(85,224,181,.35)}
+.status{background:rgba(85,224,181,.08);box-shadow:inset 0 0 0 1px rgba(85,224,181,.06)}
+.nav{position:sticky;top:0;z-index:5;background:rgba(7,17,31,.9);backdrop-filter:blur(14px);margin:0 -4px 13px;padding:12px 4px;border-bottom:1px solid rgba(41,65,94,.55)}
+.nav button{transition:all .18s ease}.nav button:hover{border-color:#4b789e;color:#edf5ff}
+.panel{box-shadow:0 12px 30px rgba(0,0,0,.12);background:linear-gradient(145deg,rgba(20,41,67,.96),rgba(10,25,43,.98))}
+.panel h2{letter-spacing:.15px}.kpi{background:linear-gradient(145deg,#0b1b2e,#0a1727)}.kpi strong{letter-spacing:-.5px}
+.home-pick{transition:transform .18s ease,border-color .18s ease}.home-pick:hover{border-color:#42678b;transform:translateY(-1px)}
+.home-pick:first-child,.home-pick:nth-child(6){border-color:rgba(85,224,181,.38)}
+.audit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.audit-kpi{padding:13px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#10243a,#0a192b);min-width:0}
+.audit-kpi .label{font-size:11px;color:var(--muted)}.audit-kpi strong{display:block;font-size:22px;margin:4px 0;color:var(--txt);letter-spacing:-.5px}.audit-kpi small{font-size:10px;color:var(--muted)}
+.monitor-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+.monitor-card{background:#0a192b;border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
+.monitor-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(41,65,94,.65)}
+.monitor-row:last-child{border-bottom:0}.monitor-row b{font-size:12px}.monitor-row small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.monitor-state{font-size:10px;padding:4px 7px;border-radius:20px;background:#123d34;color:var(--mint);white-space:nowrap}
+.monitor-state.warn{background:#47371f;color:var(--gold)}.monitor-state.bad{background:#482b34;color:#ffaaaa}
+.edge-row{display:grid;grid-template-columns:78px 1fr 88px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(41,65,94,.55);font-size:11px}
+.edge-track{height:8px;background:#1c3048;border-radius:10px;overflow:hidden;position:relative}
+.edge-fill{height:100%;background:linear-gradient(90deg,#2b987e,#6be1b9);border-radius:10px}
+.edge-value{text-align:right;font-variant-numeric:tabular-nums;color:#d8e7f7}
+@media(max-width:740px){.shell{padding-top:14px}.nav{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px}.audit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor-grid{grid-template-columns:1fr}.audit-kpi strong{font-size:20px}}
+
 </style></head><body><main class="shell">
 <header class="head"><div><div class="logo"><i>188KJW</i> 赛车数据研究平台</div><div class="sub">开奖数据 · 历史记录 · 号码统计 · 走势分析 · 模型研究</div></div><div class="status" id="status">连接数据中…</div></header>
 <nav class="nav"><button class="active" data-tab="home">总览首页</button><button data-tab="history">历史开奖记录</button><button data-tab="freq">号码频率</button><button data-tab="omit">遗漏分析</button><button data-tab="trend">走势分析</button><button data-tab="model">模型研究</button><button data-tab="strategy">下期预测参考</button></nav>
-<section class="page active" id="home"><div class="grid"><div class="panel"><div class="barhead"><h2>最新一期开奖</h2><span class="tag">实时数据</span></div><div class="period" id="period">读取中…</div><div class="meta"><span id="drawTime">开奖时间：—</span><span id="fetchTime">采集时间：—</span></div><div class="balls" id="balls"></div><div class="kpis"><div class="kpi"><strong id="sum">—</strong><span>冠亚和值</span></div><div class="kpi"><strong id="oe">—</strong><span>冠亚单双</span></div><div class="kpi"><strong id="dt">—</strong><span>冠亚龙虎</span></div><div class="kpi"><strong id="size">—</strong><span>冠亚大小</span></div></div></div><div class="panel"><h2>数据概况</h2><div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><strong id="total">—</strong><span>已收录期数</span></div><div class="kpi"><strong id="latest">—</strong><span>最新期号</span></div><div class="kpi"><strong>500</strong><span>单次分析上限</span></div><div class="kpi"><strong>60秒</strong><span>自动刷新</span></div></div><div class="notice">页面自动读取 Supabase 中的开奖记录；数据采集异常时会显示连接状态。</div></div></div><div class="panel home-picks"><div class="barhead"><div><h2>下期精选参考 · 综合评分最优</h2><div class="tiny" id="homePickPeriod">正在读取目标期号与回测记录…</div></div><span class="tag">自动更新</span></div><div class="home-pick-grid" id="homePickGrid"><div class="notice">正在加载四类策略综合排行…</div></div><div class="notice" style="margin-top:12px">说明：每个码数、大小、单双、龙虎分别选取综合评分最高的一个位置。板块命中率为该位置历史逐期回测值；近期记录列出该策略最近10次预测结果。历史命中率不代表下一期实际概率。</div></div></div><div class="panel"><div class="barhead"><div><h2>真实事前预测 · 自动开奖结算</h2><div class="tiny" id="forecastSummary">正在读取已保存的预测快照…</div></div><span class="tag">独立留档</span></div><div class="forecast-live" id="forecastLive"><div class="notice">正在读取预测记录…</div></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>目标期号</th><th>玩法</th><th>位置</th><th>开奖前推荐</th><th>结算结果</th></tr></thead><tbody id="forecastRows"><tr><td colspan="5" class="empty">正在加载…</td></tr></tbody></table></div><div class="notice">这里仅显示模型在开奖前首次保存的推荐。开奖后自动写入实际结果与命中状态；已保存快照不会因后续模型重算而被覆盖。功能从本次上线后开始累计，不会伪造过去的事前预测。</div></div><div class="panel"><div class="barhead"><h2>最近开奖记录</h2><button class="primary" onclick="tab('history')">查看全部 →</button></div><div class="tablewrap"><table><thead><tr><th>期号</th><th>开奖时间</th><th>十名号码</th><th>冠亚和值</th></tr></thead><tbody id="recent"></tbody></table></div></div></section>
+<section class="page active" id="home"><div class="grid"><div class="panel"><div class="barhead"><h2>最新一期开奖</h2><span class="tag">实时数据</span></div><div class="period" id="period">读取中…</div><div class="meta"><span id="drawTime">开奖时间：—</span><span id="fetchTime">采集时间：—</span></div><div class="balls" id="balls"></div><div class="kpis"><div class="kpi"><strong id="sum">—</strong><span>冠亚和值</span></div><div class="kpi"><strong id="oe">—</strong><span>冠亚单双</span></div><div class="kpi"><strong id="dt">—</strong><span>冠亚龙虎</span></div><div class="kpi"><strong id="size">—</strong><span>冠亚大小</span></div></div></div><div class="panel"><h2>数据概况</h2><div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><strong id="total">—</strong><span>已收录期数</span></div><div class="kpi"><strong id="latest">—</strong><span>最新期号</span></div><div class="kpi"><strong>500</strong><span>单次分析上限</span></div><div class="kpi"><strong>60秒</strong><span>自动刷新</span></div></div><div class="notice">页面自动读取 Supabase 中的开奖记录；数据采集异常时会显示连接状态。</div></div></div><div class="panel home-picks"><div class="barhead"><div><h2>下期精选参考 · 综合评分最优</h2><div class="tiny" id="homePickPeriod">正在读取目标期号与回测记录…</div></div><span class="tag">自动更新</span></div><div class="home-pick-grid" id="homePickGrid"><div class="notice">正在加载四类策略综合排行…</div></div><div class="notice" style="margin-top:12px">说明：每个码数、大小、单双、龙虎分别选取综合评分最高的一个位置。板块命中率为该位置历史逐期回测值；近期记录列出该策略最近10次预测结果。历史命中率不代表下一期实际概率。</div></div></div><div class="panel"><div class="barhead"><div><h2>真实事前预测 · 自动开奖结算</h2><div class="tiny" id="forecastSummary">正在读取已保存的预测快照…</div></div><span class="tag">独立留档</span></div><div class="forecast-live" id="forecastLive"><div class="notice">正在读取预测记录…</div></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>目标期号</th><th>玩法</th><th>位置</th><th>开奖前推荐</th><th>结算结果</th></tr></thead><tbody id="forecastRows"><tr><td colspan="5" class="empty">正在加载…</td></tr></tbody></table></div><div class="notice">这里仅显示模型在开奖前首次保存的推荐。开奖后自动写入实际结果与命中状态；已保存快照不会因后续模型重算而被覆盖。功能从本次上线后开始累计，不会伪造过去的事前预测。</div></div><div class="panel" id="researchMonitor"><div class="barhead"><div><h2>数据与模型运行总览</h2><div class="tiny" id="monitorUpdated">自动读取数据库监控信息</div></div><span class="tag">自动化监控</span></div><div class="audit-grid"><div class="audit-kpi"><div class="label">累计开奖数据</div><strong id="auditDraws">—</strong><small id="auditLatest">最新期号读取中</small></div><div class="audit-kpi"><div class="label">真实预测已结算</div><strong id="auditSettled">—</strong><small id="auditHitCount">等待结算</small></div><div class="audit-kpi"><div class="label">事前预测总量</div><strong id="auditSaved">—</strong><small>9个策略类别独立留档</small></div><div class="audit-kpi"><div class="label">真实预测总体命中</div><strong id="auditRate">—</strong><small id="auditBaseline">与随机基线对比</small></div></div><div class="monitor-grid"><div class="monitor-card"><div class="barhead"><h3>真实预测表现 · 随机基线对照</h3><span class="tiny">只统计已开奖快照</span></div><div id="performanceRows"><div class="empty">正在读取结算表现…</div></div><div class="tiny" style="margin-top:9px">注：当前事前快照样本仍少，暂不据此判断模型有稳定优势。号码K码随机基线为K/10；大小、单双、龙虎按50%对照。</div></div><div class="monitor-card"><div class="barhead"><h3>自动化任务健康状态</h3><span class="tiny">最近24小时</span></div><div id="automationRows"><div class="empty">正在检查任务状态…</div></div></div></div></div><div class="panel"><div class="barhead"><h2>最近开奖记录</h2><button class="primary" onclick="tab('history')">查看全部 →</button></div><div class="tablewrap"><table><thead><tr><th>期号</th><th>开奖时间</th><th>十名号码</th><th>冠亚和值</th></tr></thead><tbody id="recent"></tbody></table></div></div></section>
 <section class="page" id="history"><div class="panel"><div class="barhead"><h2>历史开奖记录</h2><span class="tiny" id="pageInfo">—</span></div><div class="toolbar" style="margin:13px 0"><input id="periodSearch" placeholder="输入期号"><input id="dateSearch" type="date"><button class="primary" id="search">查询</button><button id="reset">重置</button></div><div class="tablewrap"><table><thead><tr><th>期号</th><th>开奖时间</th><th>十名号码</th><th>冠亚和值</th></tr></thead><tbody id="historyRows"></tbody></table></div><div class="pager"><span class="muted" id="pageNum">第1页</span><div class="toolbar"><button id="prev">上一页</button><button id="next">下一页</button></div></div></div></section>
 <section class="page" id="freq"><div class="panel"><div class="barhead"><h2>号码出现频率</h2><select id="freqN"><option value="50">最近50期</option><option value="100" selected>最近100期</option><option value="300">最近300期</option><option value="500">最近500期</option></select></div><div class="tiny">统计所选样本中，号码在全部十个名次出现的次数。</div><div class="bars" id="freqBars"></div><div class="chips" id="freqChips"></div><h3 style="margin-top:20px">各名次分布</h3><div class="tablewrap"><table><thead><tr><th>名次</th><th>最高频号码</th><th>次数</th><th>最低频号码</th><th>次数</th></tr></thead><tbody id="posRows"></tbody></table></div></div></section>
 <section class="page" id="omit"><div class="panel"><h2>当前遗漏分析</h2><div class="tiny">从最新一期向前计算某号码连续未出现的期数；任意名次出现即计为出现。</div><div class="bars" id="omitBars"></div><div class="chips" id="omitChips"></div><div class="notice">遗漏是历史状态，不代表下一期出现概率增加或减少。</div></div></section>
@@ -84,6 +113,43 @@ async function forecastSnapshots(){
  $("forecastRows").innerHTML=rows.slice(0,30).map(x=>'<tr><td>'+x.target_period+'</td><td>'+forecastNames[x.category]+'</td><td>'+(x.category==="dragon_tiger"?"第"+x.position+"组":"第"+x.position+"位")+'</td><td class="codes">'+forecastValue(x)+'</td><td>'+(x.settled_at?(x.hit?'<span style="color:var(--mint)">命中</span>':'<span style="color:#ff9c9c">未命中</span>')+' · '+String(x.actual).replace(/^"|"$/g,""):'<span style="color:var(--gold)">待开奖</span>')+'</td></tr>').join("")||'<tr><td colspan="5" class="empty">暂无预测记录</td></tr>';
 }
 
-async function refresh(){try{await Promise.all([latest(),load(),homePicks(),forecastSnapshots()]);if(active==="freq")frequency();if(active==="omit")omission();if(active==="trend")trend();if(active==="model")model()}catch(e){$("status").textContent=e.message}}
+
+async function researchMonitor(){
+ const [perf,jobs,latestDraw]=await Promise.all([
+  get("/racing_forecast_performance?select=category,saved_count,settled_count,hit_count,actual_hit_rate_pct,random_baseline_pct,edge_vs_random_pp,last_saved_at,last_settled_at"),
+  get("/racing_automation_status?select=jobid,jobname,schedule,active,runs_24h,failed_24h,last_run,last_status"),
+  get("/draw_results?select=period,draw_at&order=draw_at.desc&limit=1")
+ ]);
+ const settled=perf.reduce((n,x)=>n+Number(x.settled_count||0),0);
+ const hits=perf.reduce((n,x)=>n+Number(x.hit_count||0),0);
+ const saved=perf.reduce((n,x)=>n+Number(x.saved_count||0),0);
+ const rate=settled?hits/settled*100:0;
+ const baseline=perf.length?perf.reduce((n,x)=>n+Number(x.random_baseline_pct||0),0)/perf.length:0;
+ $("auditDraws").textContent=Number($("total").textContent||0).toLocaleString("en-US");
+ $("auditLatest").textContent=latestDraw[0]?"最新第 "+latestDraw[0].period+" 期":"暂无开奖";
+ $("auditSettled").textContent=settled.toLocaleString("en-US");
+ $("auditHitCount").textContent=hits+" 次命中 / "+settled+" 次结算";
+ $("auditSaved").textContent=saved.toLocaleString("en-US");
+ $("auditRate").textContent=settled?rate.toFixed(1)+"%":"待开奖";
+ $("auditBaseline").textContent="各玩法理论基线均值 "+baseline.toFixed(1)+"%";
+ $("performanceRows").innerHTML=perf.sort((a,b)=>a.category.localeCompare(b.category)).map(x=>{
+  const names={number_top_4:"4码",number_top_5:"5码",number_top_6:"6码",number_top_7:"7码",number_top_8:"8码",number_top_9:"9码",size:"大小",parity:"单双",dragon_tiger:"龙虎"};
+  const actual=x.actual_hit_rate_pct==null?null:Number(x.actual_hit_rate_pct);
+  const pct=actual==null?"待开奖":actual.toFixed(1)+"%";
+  const width=actual==null?0:Math.max(0,Math.min(100,actual));
+  const delta=actual==null?"样本不足":((actual-Number(x.random_baseline_pct)>=0?"+":"")+(actual-Number(x.random_baseline_pct)).toFixed(1)+"pp");
+  return '<div class="edge-row"><b>'+ (names[x.category]||x.category) +'</b><div><div class="edge-track"><div class="edge-fill" style="width:'+width+'%"></div></div><small class="tiny">'+x.hit_count+'/'+x.settled_count+'命中 · 基线 '+Number(x.random_baseline_pct).toFixed(0)+'%</small></div><div class="edge-value">'+pct+'<br><small>'+delta+'</small></div></div>';
+ }).join("")||'<div class="empty">还没有结算记录</div>';
+ const names={"collect-jssc-draws-every-minute":"开奖数据采集","train-racing-model-every-5-minutes":"模型训练检查","refresh-racing-strategy-stats-every-5-minutes":"策略回测刷新","capture-racing-forecast-snapshots-every-minute":"预测留档与开奖结算"};
+ $("automationRows").innerHTML=jobs.map(x=>{
+  const good=x.active&&x.last_status==="succeeded"&&Number(x.failed_24h)===0;
+  const state=!x.active?"已停用":(good?"运行正常":"需要检查");
+  const cls=!x.active?"bad":(good?"":"warn");
+  return '<div class="monitor-row"><div><b>'+ (names[x.jobname]||x.jobname) +'</b><small>'+x.schedule+' · 24小时运行 '+x.runs_24h+' 次 · 失败 '+x.failed_24h+' 次<br>最近运行：'+(x.last_run?date(x.last_run):"暂无")+'</small></div><span class="monitor-state '+cls+'">'+state+'</span></div>';
+ }).join("");
+ $("monitorUpdated").textContent="最后检查："+date(new Date().toISOString())+" · 数据每分钟自动更新";
+}
+
+async function refresh(){try{await Promise.all([latest(),load(),homePicks(),forecastSnapshots(),researchMonitor()]);if(active==="freq")frequency();if(active==="omit")omission();if(active==="trend")trend();if(active==="model")model()}catch(e){$("status").textContent=e.message}}
 refresh();setInterval(refresh,60000);window.addEventListener("resize",()=>{if(active==="trend")trend()});
 </script></body></html>
