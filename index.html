@@ -175,7 +175,7 @@ async function fiveModels(){
    const settled=preds.filter(x=>x.model_key===m.model_key&&x.settled_at);
    const hits=settled.filter(x=>x.hit).length;
    const ordered=settled.slice().sort((a,b)=>String(b.target_period).localeCompare(String(a.target_period))||b.position-a.position);
-   let streak=0;for(const x of ordered){if(x.hit)break;streak++}
+   const streams=new Map();for(const x of ordered){const k=x.market+":"+x.position;if(!streams.has(k))streams.set(k,[]);streams.get(k).push(x)}let streak=0;for(const seq of streams.values()){let n=0;for(const x of seq){if(x.hit)break;n++}streak=Math.max(streak,n)}
    const recent=ordered.slice(0,10),rh=recent.filter(x=>x.hit).length;
    return '<tr><td><b>'+m.model_name+'</b></td><td>'+m.style+'</td><td>'+settled.length+'</td><td>'+hits+'</td><td>'+(settled.length?(hits/settled.length*100).toFixed(2)+"%":"样本积累中")+'</td><td>'+streak+'条</td><td>'+(recent.length?rh+"/"+recent.length+" · "+(rh/recent.length*100).toFixed(1)+"%":"—")+'</td></tr>'
   }).join("");
