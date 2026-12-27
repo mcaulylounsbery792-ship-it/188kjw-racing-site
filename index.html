@@ -145,7 +145,7 @@ th,td{padding:7px 5px;font-size:11px;overflow-wrap:anywhere;word-break:break-wor
  </div>
  <div class="panel" id="stageTopOnePanel">
   <div class="barhead"><div><h2>阶段最优十条线路 · TOP 1 逐期记录</h2></div><span class="tag">按期号排列</span></div>
-  <div class="tablewrap"><table><thead><tr><th>期号</th><th>位置</th><th>玩法</th><th>结果</th></tr></thead><tbody id="stageTopOneHistory"><tr><td colspan="4" class="empty">正在读取记录…</td></tr></tbody></table></div>
+  <div class="tablewrap"><table><thead><tr><th>期号</th><th>位置</th><th>玩法</th><th>结果</th><th>历史最高连挂</th></tr></thead><tbody id="stageTopOneHistory"><tr><td colspan="5" class="empty">正在读取记录…</td></tr></tbody></table></div>
  </div>
  <div id="fiveModelCards"><div class="panel empty">正在读取五模型预测…</div></div>
  <div class="panel"><div class="barhead"><h2>模型独立历史表现</h2><span class="tiny">只统计开奖前已保存、开奖后已结算的预测</span></div>
@@ -284,12 +284,13 @@ async function stageTopOneHistory(){
    return out;
   }
   const [tops,results,drawRows]=await Promise.all([
-   getAll("/racing_stage_best_lines?select=snapshot_target_period,stage_key,rank_no,model_key,position,market&rank_no=eq.1&order=snapshot_target_period.desc"),
+   getAll("/racing_stage_best_lines?select=snapshot_target_period,stage_key,rank_no,model_key,position,market,max_miss_streak&rank_no=eq.1&order=snapshot_target_period.desc"),
    getAll("/racing_five_stage_results?select=stage_start_period,period,model_key,stage_key,position,market,prediction,actual,hit&order=period.desc"),
    get("/latest_draw?select=period&limit=1")
   ]);
-  const topKeys=new Set(tops.map(x=>[x.snapshot_target_period,x.stage_key,x.model_key,x.position,x.market].join("|")));
-  const rows=results.filter(x=>topKeys.has([x.stage_start_period,x.stage_key,x.model_key,x.position,x.market].join("|")));
+  const topMap=new Map(tops.map(x=>[[x.snapshot_target_period,x.stage_key,x.model_key,x.position,x.market].join("|"),x]));
+  const topKeys=new Set(topMap.keys());
+  const rows=results.filter(x=>topKeys.has([x.stage_start_period,x.stage_key,x.model_key,x.position,x.market].join("|"))).map(x=>({...x,maxStreak:topMap.get([x.stage_start_period,x.stage_key,x.model_key,x.position,x.market].join("|"))?.max_miss_streak??0}));
   rows.sort((a,b)=>{const x=BigInt(a.period),y=BigInt(b.period);return x>y?-1:x<y?1:0});
   const latest=drawRows[0]?.period;
   if(latest){
@@ -297,15 +298,15 @@ async function stageTopOneHistory(){
    const currentTop=tops.find(x=>x.snapshot_target_period===cycle);
    if(currentTop){
     const pending=await get("/racing_five_stage_predictions?select=stage_start_period,model_key,position,market,prediction&stage_start_period=eq."+cycle+"&model_key=eq."+currentTop.model_key+"&position=eq."+currentTop.position+"&market=eq."+currentTop.market+"&limit=1");
-    if(pending[0])rows.unshift({period:target,position:currentTop.position,market:currentTop.market,prediction:pending[0].prediction,hit:null,pending:true});
+    if(pending[0])rows.unshift({period:target,position:currentTop.position,market:currentTop.market,prediction:pending[0].prediction,hit:null,pending:true,maxStreak:currentTop.max_miss_streak??0});
    }
   }
   host.innerHTML=rows.map(x=>{
    const play=x.market==="parity"?"单双（"+(x.prediction||"—")+"）":"大小（"+(x.prediction||"—")+"）";
    const status=x.pending?'<b style="color:var(--gold)">待开奖</b>':(x.hit?'<b style="color:var(--mint)">命中</b>':'<b style="color:#ff9c9c">不中</b>');
-   return '<tr><td>'+x.period+'</td><td>第'+x.position+'位</td><td>'+play+'</td><td>'+status+'</td></tr>';
-  }).join("")||'<tr><td colspan="4" class="empty">暂无记录</td></tr>';
- }catch(e){host.innerHTML='<tr><td colspan="4" class="empty">TOP 1记录读取失败：'+e.message+'</td></tr>'}
+   return '<tr><td>'+x.period+'</td><td>第'+x.position+'位</td><td>'+play+'</td><td>'+status+'</td><td><b style="color:var(--gold)">'+x.maxStreak+'期</b></td></tr>';
+  }).join("")||'<tr><td colspan="5" class="empty">暂无记录</td></tr>';
+ }catch(e){host.innerHTML='<tr><td colspan="5" class="empty">TOP 1记录读取失败：'+e.message+'</td></tr>'}
 }
 async function fiveModels(){
  const cards=$("fiveModelCards"),stats=$("fiveModelStats");
