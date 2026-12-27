@@ -64,18 +64,18 @@ body{background:radial-gradient(850px 460px at 92% -8%,rgba(44,108,148,.22),tran
 <nav class="nav"><button class="active" data-tab="home">最新开奖</button><button data-tab="history">历史开奖记录</button><button data-tab="fiveModels">五模型预测</button><button data-tab="freq">号码频率</button><button data-tab="omit">遗漏分析</button><button data-tab="trend">走势分析</button><button data-tab="model">模型研究</button><button data-tab="strategy">下期预测参考</button><button data-tab="streaklab">连挂优化实验室</button></nav>
 <section class="page active" id="home"><div class="grid"><div class="panel"><div class="barhead"><h2>最新一期开奖</h2><span class="tag">实时数据</span></div><div class="period" id="period">读取中…</div><div class="meta"><span id="drawTime">开奖时间：—</span><span id="fetchTime">采集时间：—</span></div><div class="balls" id="balls"></div><div class="kpis"><div class="kpi"><strong id="sum">—</strong><span>冠亚和值</span></div><div class="kpi"><strong id="oe">—</strong><span>冠亚单双</span></div><div class="kpi"><strong id="dt">—</strong><span>冠亚龙虎</span></div><div class="kpi"><strong id="size">—</strong><span>冠亚大小</span></div></div></div><div class="panel"><h2>数据概况</h2><div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><strong id="total">—</strong><span>已收录期数</span></div><div class="kpi"><strong id="latest">—</strong><span>最新期号</span></div><div class="kpi"><strong>500</strong><span>单次分析上限</span></div><div class="kpi"><strong>5秒</strong><span>首页新期开奖检测</span></div></div><div class="notice">每5秒检查最新开奖数据；发现新期开奖后自动更新。</div></div></div>
 <div class="panel" id="stageBestPanel">
- <div class="barhead"><div><h2>阶段最优十条线路</h2><div class="tiny" id="stageBestInfo">按当前阶段历史命中与连挂表现筛选；阶段内固定排名</div></div><span class="tag">阶段切换时更新</span></div>
- <div class="tablewrap"><table style="min-width:620px"><thead><tr><th>排名</th><th>线路</th><th>下期预测</th><th>近期10期记录</th><th>当前连挂</th><th>历史最长连挂</th></tr></thead><tbody id="stageBestRows"><tr><td colspan="6" class="empty">正在分析阶段最优线路…</td></tr></tbody></table></div>
- <div class="notice">排行榜只在目标期号进入新阶段时重新分析；同一阶段期间不随每期开奖改变。线路按模型、位置、单双/大小独立统计，综合考虑收缩命中率、当前连挂与历史最长连挂。历史表现不保证下一期命中。</div>
+ <div class="barhead"><div><h2>阶段最优十条线路</h2><div class="tiny" id="stageBestInfo">按阶段固定预测统计命中与连挂；阶段内预测不变</div></div><span class="tag">阶段切换时更新</span></div>
+ <div class="tablewrap"><table style="min-width:620px"><thead><tr><th>排名</th><th>线路</th><th>阶段预测</th><th>近期10期记录</th><th>当前连挂</th><th>历史最长连挂</th></tr></thead><tbody id="stageBestRows"><tr><td colspan="6" class="empty">正在分析阶段最优线路…</td></tr></tbody></table></div>
+ <div class="notice">每个阶段周期只生成一次固定预测；阶段内每期开奖都按同一预测结算。近期记录按实际开奖逐期累计，历史表现不保证未来命中。</div>
  <div class="panel" id="stageLineDetail" style="display:none;border-color:#3a8c79"></div>
 </div><div class="panel home-picks"><div class="barhead"><div><h2>下期精选参考 · 综合评分最优</h2><div class="tiny" id="homePickPeriod">正在读取目标期号与回测记录…</div></div><span class="tag">自动更新</span></div><div class="home-pick-grid" id="homePickGrid"><div class="notice">正在加载四类策略综合排行…</div></div><div class="notice" style="margin-top:12px">说明：每个码数、大小、单双、龙虎分别选取综合评分最高的一个位置。命中率只统计首页固定板块每期保存的实际推荐快照；近期记录展示该板块最近10期已结算推荐。位置或号码变更后，历史记录仍按当期保存值结算。历史表现不代表下一期实际概率。</div></div></div><div class="panel"><div class="barhead"><div><h2>真实事前预测 · 自动开奖结算</h2><div class="tiny" id="forecastSummary">正在读取已保存的预测快照…</div></div><span class="tag">独立留档</span></div><div class="forecast-live" id="forecastLive"><div class="notice">正在读取预测记录…</div></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>目标期号</th><th>玩法</th><th>位置</th><th>开奖前推荐</th><th>结算结果</th></tr></thead><tbody id="forecastRows"><tr><td colspan="5" class="empty">正在加载…</td></tr></tbody></table></div><div class="notice">这里仅显示模型在开奖前首次保存的推荐。开奖后自动写入实际结果与命中状态；已保存快照不会因后续模型重算而被覆盖。功能从本次上线后开始累计，不会伪造过去的事前预测。</div></div><div class="panel" id="researchMonitor"><div class="barhead"><div><h2>数据与模型运行总览</h2><div class="tiny" id="monitorUpdated">自动读取数据库监控信息</div></div><span class="tag">自动化监控</span></div><div class="audit-grid"><div class="audit-kpi"><div class="label">累计开奖数据</div><strong id="auditDraws">—</strong><small id="auditLatest">最新期号读取中</small></div><div class="audit-kpi"><div class="label">真实预测已结算</div><strong id="auditSettled">—</strong><small id="auditHitCount">等待结算</small></div><div class="audit-kpi"><div class="label">事前预测总量</div><strong id="auditSaved">—</strong><small>9个策略类别独立留档</small></div><div class="audit-kpi"><div class="label">真实预测总体命中</div><strong id="auditRate">—</strong><small id="auditBaseline">与随机基线对比</small></div></div><div class="monitor-grid"><div class="monitor-card"><div class="barhead"><h3>真实预测表现 · 随机基线对照</h3><span class="tiny">只统计已开奖快照</span></div><div id="performanceRows"><div class="empty">正在读取结算表现…</div></div><div class="tiny" style="margin-top:9px">注：当前事前快照样本仍少，暂不据此判断模型有稳定优势。号码K码随机基线为K/10；大小、单双、龙虎按50%对照。</div></div><div class="monitor-card"><div class="barhead"><h3>自动化任务健康状态</h3><span class="tiny">最近24小时</span></div><div id="automationRows"><div class="empty">正在检查任务状态…</div></div></div></div></div><div class="panel"><div class="barhead"><h2>最近开奖记录</h2><button class="primary" onclick="tab('history')">查看全部 →</button></div><div class="tablewrap"><table><thead><tr><th>期号</th><th>开奖时间</th><th>十名号码</th><th>冠亚和值</th></tr></thead><tbody id="recent"></tbody></table></div></div></section>
 <section class="page" id="fiveModels">
  <div class="panel">
-  <div class="barhead"><div><h2>五种独立风格模型</h2><div class="tiny" id="fiveModelSummary">按目标期号尾数分段，逐位置独立预测</div></div><span class="tag">仅单双 / 大小</span></div>
+  <div class="barhead"><div><h2>五种独立风格模型</h2><div class="tiny" id="fiveModelSummary">按期号尾数分为三个阶段；每阶段固定一组预测</div></div><span class="tag">仅单双 / 大小</span></div>
   <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
    <div class="kpi"><strong>1–3</strong><span>第一阶段</span></div><div class="kpi"><strong>4–6</strong><span>第二阶段</span></div><div class="kpi"><strong>7–0</strong><span>第三阶段</span></div>
   </div>
-  <div class="notice">每个模型 × 目标期号 × 阶段 × 位置 × 玩法只允许一条预测。每个位置分别给出一个单双结果和一个大小结果；不预测号码。大小定义：1–5为小，6–10为大。</div>
+  <div class="notice">每个模型在每个阶段周期只生成一组固定预测。阶段内每期开奖均用这组预测结算；每个位置分别给出单双和大小结果，不预测号码。大小定义：1–5为小，6–10为大。</div>
  </div>
  <div id="fiveModelCards"><div class="panel empty">正在读取五模型预测…</div></div>
  <div class="panel"><div class="barhead"><h2>模型独立历史表现</h2><span class="tiny">只统计开奖前已保存、开奖后已结算的预测</span></div>
@@ -167,38 +167,37 @@ async function showStageLineDetail(key){
  const x=stageBestCache.lines.find((v)=>[v.model_key,v.position,v.market].join("|")===key);
  if(!x)return;
  const name=stageModelNames[x.model_key]||x.model_key,market=x.market==="parity"?"单双":"大小";
- const allStream=stageBestCache.preds.filter(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market).sort((a,b)=>String(b.target_period).localeCompare(String(a.target_period)));
- const nextStage={"1-3":"4-6","4-6":"7-0","7-0":"1-3"}[stageBestCache.stage];
- const next=allStream.filter(p=>p.stage_key===nextStage&&!p.settled_at).sort((a,b)=>String(a.target_period).localeCompare(String(b.target_period)))[0];
- const settled=allStream.filter(p=>p.settled_at),recent=settled.slice(0,10);
+ const next=stageBestCache.preds.find(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market&&p.effective_from_period===stageBestCache.nextPeriod);
+ const recent=stageBestCache.results.filter(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market).sort((a,b)=>String(b.period).localeCompare(String(a.period))).slice(0,10);
  const panel=$("stageLineDetail");panel.style.display="block";
  panel.innerHTML='<div class="barhead"><div><h2>'+name+' · 第'+x.position+'位 · '+market+'</h2></div><button type="button" onclick="document.getElementById(\'stageLineDetail\').style.display=\'none\'">收起 ×</button></div>'+
- '<div class="kpis" style="grid-template-columns:1fr"><div class="kpi"><strong class="stage-next">'+(next?next.prediction:"阶段开始后生成")+'</strong><span>下阶段预测 · '+(stageName[nextStage]||nextStage)+(next?" · "+next.target_period+"期":"")+'</span></div></div>'+
- '<h3 style="margin-top:12px">近期10期记录</h3><div class="stage-recent">'+(recent.map(p=>'<span class="stage-dot '+(p.hit?"hit":"miss")+'">'+String(p.target_period).slice(-3)+' '+(p.hit?"中":"挂")+'</span>').join("")||'<span class="tiny">暂无已结算记录</span>')+'</div>'+
+ '<div class="kpis" style="grid-template-columns:1fr"><div class="kpi"><strong class="stage-next">'+(next?next.prediction:"阶段预测生成中")+'</strong><span>当前阶段固定预测 · '+(next?(stageName[next.stage_key]||next.stage_key)+" · 从"+next.effective_from_period+"期起":"等待阶段切换")+'</span></div></div>'+
+ '<h3 style="margin-top:12px">近期10期记录</h3><div class="stage-recent">'+(recent.map(p=>'<span class="stage-dot '+(p.hit?"hit":"miss")+'">'+String(p.period).slice(-3)+' '+(p.hit?"中":"挂")+'</span>').join("")||'<span class="tiny">暂无阶段结算记录</span>')+'</div>'+
  '<div class="tiny" style="margin-top:10px">当前连挂：'+Number(x.current_miss_streak||0)+'期　·　历史最长连挂：'+Number(x.max_miss_streak||0)+'期</div>';
  panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function stageBestLines(){
  const body=$("stageBestRows");if(!body)return;
  try{
-  const [rankRows,preds]=await Promise.all([
+  const [rankRows,preds,results,drawRows]=await Promise.all([
    get("/racing_stage_best_lines?select=id,snapshot_target_period,stage_key,rank_no,model_key,position,market,settled_count,hit_count,hit_rate_pct,current_miss_streak,max_miss_streak,score,created_at&order=id.desc&limit=10"),
-   get("/racing_five_predictions?select=target_period,stage_key,model_key,position,market,prediction,actual,hit,settled_at&order=target_period.desc&limit=3000")
+   get("/racing_five_stage_predictions?select=id,model_key,stage_key,stage_start_period,effective_from_period,source_period,position,market,prediction,confidence_pct,sample_count&order=effective_from_period.desc&limit=3000"),
+   get("/racing_five_stage_results?select=model_key,stage_key,stage_start_period,period,position,market,prediction,actual,hit&order=period.desc&limit=3000"),
+   get("/latest_draw?select=period&limit=1")
   ]);
-  if(!rankRows.length){body.innerHTML='<tr><td colspan="6" class="empty">当前阶段尚无已分析线路，等待数据积累。</td></tr>';return}
+  if(!rankRows.length){body.innerHTML='<tr><td colspan="6" class="empty">阶段记录正在积累，下一期开奖结算后自动生成排行榜。</td></tr>';return}
   const snap=rankRows[0].snapshot_target_period,stage=rankRows[0].stage_key;
   const lines=rankRows.filter(x=>x.snapshot_target_period===snap).sort((a,b)=>a.rank_no-b.rank_no);
-  stageBestCache={lines,preds,stage,target:snap};
+  const nextPeriod=drawRows[0]?(BigInt(drawRows[0].period)+1n).toString():"";
+  stageBestCache={lines,preds,results,stage,target:snap,nextPeriod};
   const stageLabel={"1-3":"第一阶段（尾数1–3）","4-6":"第二阶段（尾数4–6）","7-0":"第三阶段（尾数7–0）"}[stage]||stage;
-  const nextStage={"1-3":"4-6","4-6":"7-0","7-0":"1-3"}[stage];
-  $("stageBestInfo").textContent=stageLabel+" · 展示下阶段预测、近期10期记录和连挂数据";
+  $("stageBestInfo").textContent=stageLabel+" · 阶段预测固定不变 · 记录按实际开奖逐期结算";
   body.innerHTML=lines.map(x=>{
-   const allStream=preds.filter(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market).sort((a,b)=>String(b.target_period).localeCompare(String(a.target_period)));
-   const next=allStream.filter(p=>p.stage_key===nextStage&&!p.settled_at).sort((a,b)=>String(a.target_period).localeCompare(String(b.target_period)))[0];
-   const recent=allStream.filter(p=>p.settled_at).slice(0,10);
+   const next=preds.find(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market&&p.effective_from_period===nextPeriod);
+   const recent=results.filter(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market).sort((a,b)=>String(b.period).localeCompare(String(a.period))).slice(0,10);
    const market=x.market==="parity"?"单双":"大小",key=[x.model_key,x.position,x.market].join("|");
-   const record=recent.length?recent.map(p=>'<span class="stage-dot '+(p.hit?"hit":"miss")+'">'+String(p.target_period).slice(-3)+' '+(p.hit?"中":"挂")+'</span>').join(""):"<span class='tiny'>暂无记录</span>";
-   return '<tr><td><b>#'+x.rank_no+'</b></td><td><button class="stage-line-btn" type="button" data-stage-key="'+key+'">'+(stageModelNames[x.model_key]||x.model_key)+'</button><br><span class="tiny">第'+x.position+'位 · '+market+'</span></td><td><b class="stage-next">'+(next?next.prediction:"阶段开始后生成")+'</b><br><span class="tiny">'+(next?(stageName[next.stage_key]||next.stage_key)+" · "+next.target_period+"期":(stageName[nextStage]||nextStage))+'</span></td><td><div class="stage-recent">'+record+'</div></td><td>'+Number(x.current_miss_streak||0)+'期</td><td>'+Number(x.max_miss_streak||0)+'期</td></tr>';
+   const record=recent.length?recent.map(p=>'<span class="stage-dot '+(p.hit?"hit":"miss")+'">'+String(p.period).slice(-3)+' '+(p.hit?"中":"挂")+'</span>').join(""):"<span class='tiny'>暂无记录</span>";
+   return '<tr><td><b>#'+x.rank_no+'</b></td><td><button class="stage-line-btn" type="button" data-stage-key="'+key+'">'+(stageModelNames[x.model_key]||x.model_key)+'</button><br><span class="tiny">第'+x.position+'位 · '+market+'</span></td><td><b class="stage-next">'+(next?next.prediction:"阶段预测生成中")+'</b><br><span class="tiny">'+(next?(stageName[next.stage_key]||next.stage_key)+" · "+next.effective_from_period+"期起":"等待阶段切换")+'</span></td><td><div class="stage-recent">'+record+'</div></td><td>'+Number(x.current_miss_streak||0)+'期</td><td>'+Number(x.max_miss_streak||0)+'期</td></tr>';
   }).join("");
   body.querySelectorAll("[data-stage-key]").forEach(btn=>btn.addEventListener("click",()=>showStageLineDetail(btn.dataset.stageKey)));
  }catch(e){body.innerHTML='<tr><td colspan="6" class="empty">阶段排行榜暂时无法读取：'+e.message+'</td></tr>'}
@@ -207,13 +206,16 @@ async function stageBestLines(){
 async function fiveModels(){
  const cards=$("fiveModelCards"),stats=$("fiveModelStats");
  try{
-  const [models,preds]=await Promise.all([
+  const [models,preds,results,drawRows]=await Promise.all([
    get("/racing_five_models?select=model_key,model_name,style,description,enabled&order=model_key"),
-   get("/racing_five_predictions?select=model_key,target_period,source_period,stage_key,position,market,prediction,confidence_pct,sample_count,actual,hit,settled_at,created_at&order=target_period.desc&limit=3000")
+   get("/racing_five_stage_predictions?select=model_key,stage_key,stage_start_period,effective_from_period,source_period,position,market,prediction,confidence_pct,sample_count&order=effective_from_period.desc&limit=3000"),
+   get("/racing_five_stage_results?select=model_key,stage_key,stage_start_period,period,position,market,prediction,actual,hit&order=period.desc&limit=5000"),
+   get("/latest_draw?select=period&limit=1")
   ]);
-  const latestPreds=preds.filter(x=>x.target_period===preds[0]?.target_period);
-  const latestPeriod=preds[0]?.target_period||"—";
-  $("fiveModelSummary").textContent="当前预测目标："+latestPeriod+"期 · "+(preds[0]?.stage_key?stageName[preds[0].stage_key]:"等待下一次开奖生成")+" · 已保存"+preds.length+"条模型记录";
+  const latestPeriod=drawRows[0]?(BigInt(drawRows[0].period)+1n).toString():"—";
+  const latestPreds=preds.filter(x=>x.effective_from_period===latestPeriod);
+  const activeStage=latestPreds[0]?.stage_key;
+  $("fiveModelSummary").textContent="当前阶段："+(stageName[activeStage]||"等待生成")+" · 阶段预测从"+latestPeriod+"期起生效 · "+preds.length+"条阶段预测";
   cards.innerHTML=models.map(m=>{
    const rows=latestPreds.filter(x=>x.model_key===m.model_key);
    const parity=rows.filter(x=>x.market==="parity").sort((a,b)=>a.position-b.position);
@@ -222,15 +224,16 @@ async function fiveModels(){
     const p=parity.find(x=>x.position===i+1),z=sizeRows.find(x=>x.position===i+1);
     return "<tr><td>第"+(i+1)+"位</td><td>"+(p?p.prediction:"—")+"</td><td>"+(z?z.prediction:"—")+"</td><td>"+(p?Number(p.confidence_pct).toFixed(1)+"%":"—")+" / "+(z?Number(z.confidence_pct).toFixed(1)+"%":"—")+"</td><td>"+(p?p.sample_count:0)+" / "+(z?z.sample_count:0)+"</td></tr>"
    }).join("");
-   return '<div class="panel"><div class="barhead"><div><h2>'+m.model_name+'</h2><div class="tiny">'+m.style+' · '+m.description+'</div></div><span class="tag">'+(m.enabled?"运行中":"已停用")+'</span></div><div class="tiny" style="margin:10px 0">目标期号 '+latestPeriod+' · '+(rows[0]?.stage_key?stageName[rows[0].stage_key]:"等待生成")+' · 每个模型每期固定5单5双、5大5小；每个位置仅一个单双和一个大小结果</div><div class="tablewrap"><table style="min-width:480px"><thead><tr><th>位置</th><th>单双</th><th>大小</th><th>倾向强度（单双/大小）</th><th>阶段样本数（单双/大小）</th></tr></thead><tbody>'+tableRows+'</tbody></table></div></div>'
+   return '<div class="panel"><div class="barhead"><div><h2>'+m.model_name+'</h2><div class="tiny">'+m.style+' · '+m.description+'</div></div><span class="tag">'+(m.enabled?"运行中":"已停用")+'</span></div><div class="tiny" style="margin:10px 0">固定阶段预测 · '+(rows[0]?.stage_key?stageName[rows[0].stage_key]:"等待阶段切换")+' · 每阶段固定5单5双、5大5小；阶段内不重新生成</div><div class="tablewrap"><table style="min-width:480px"><thead><tr><th>位置</th><th>单双</th><th>大小</th><th>倾向强度（单双/大小）</th><th>阶段样本数（单双/大小）</th></tr></thead><tbody>'+tableRows+'</tbody></table></div></div>'
   }).join("");
   stats.innerHTML=models.map(m=>{
-   const settled=preds.filter(x=>x.model_key===m.model_key&&x.settled_at);
-   const hits=settled.filter(x=>x.hit).length;
-   const ordered=settled.slice().sort((a,b)=>String(b.target_period).localeCompare(String(a.target_period))||b.position-a.position);
-   const streams=new Map();for(const x of ordered){const k=x.market+":"+x.position;if(!streams.has(k))streams.set(k,[]);streams.get(k).push(x)}let streak=0;for(const seq of streams.values()){let n=0;for(const x of seq){if(x.hit)break;n++}streak=Math.max(streak,n)}
-   const recent=ordered.slice(0,10),rh=recent.filter(x=>x.hit).length;
-   return '<tr><td><b>'+m.model_name+'</b></td><td>'+m.style+'</td><td>'+settled.length+'</td><td>'+hits+'</td><td>'+(settled.length?(hits/settled.length*100).toFixed(2)+"%":"样本积累中")+'</td><td>'+streak+'条</td><td>'+(recent.length?rh+"/"+recent.length+" · "+(rh/recent.length*100).toFixed(1)+"%":"—")+'</td></tr>'
+   const mine=results.filter(x=>x.model_key===m.model_key);
+   const hits=mine.filter(x=>x.hit).length;
+   const periods=[...new Set(mine.map(x=>x.period))].sort((a,b)=>String(b).localeCompare(String(a))).slice(0,10);
+   const recent=mine.filter(x=>periods.includes(x.period));
+   const rh=recent.filter(x=>x.hit).length;
+   const streams=new Map();for(const x of mine.slice().sort((a,b)=>String(b.period).localeCompare(String(a.period)))){const k=x.market+":"+x.position;if(!streams.has(k))streams.set(k,[]);streams.get(k).push(x)}let streak=0;for(const seq of streams.values()){let n=0;for(const x of seq){if(x.hit)break;n++}streak=Math.max(streak,n)}
+   return '<tr><td><b>'+m.model_name+'</b></td><td>'+m.style+'</td><td>'+mine.length+'</td><td>'+hits+'</td><td>'+(mine.length?(hits/mine.length*100).toFixed(2)+"%":"样本积累中")+'</td><td>'+streak+'期</td><td>'+(recent.length?rh+"/"+recent.length+" · "+(rh/recent.length*100).toFixed(1)+"%":"—")+'</td></tr>'
   }).join("");
  }catch(e){cards.innerHTML='<div class="panel notice">五模型暂时无法读取：'+e.message+'</div>';stats.innerHTML='<tr><td colspan="7" class="empty">读取失败</td></tr>'}
 }
