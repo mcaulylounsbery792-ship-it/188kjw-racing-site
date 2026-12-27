@@ -169,7 +169,7 @@ async function fiveModels(){
     const p=parity.find(x=>x.position===i+1),z=sizeRows.find(x=>x.position===i+1);
     return "<tr><td>第"+(i+1)+"位</td><td>"+(p?p.prediction:"—")+"</td><td>"+(z?z.prediction:"—")+"</td><td>"+(p?Number(p.confidence_pct).toFixed(1)+"%":"—")+" / "+(z?Number(z.confidence_pct).toFixed(1)+"%":"—")+"</td><td>"+(p?p.sample_count:0)+" / "+(z?z.sample_count:0)+"</td></tr>"
    }).join("");
-   return '<div class="panel"><div class="barhead"><div><h2>'+m.model_name+'</h2><div class="tiny">'+m.style+' · '+m.description+'</div></div><span class="tag">'+(m.enabled?"运行中":"已停用")+'</span></div><div class="tiny" style="margin:10px 0">目标期号 '+latestPeriod+' · '+(rows[0]?.stage_key?stageName[rows[0].stage_key]:"等待生成")+' · 每个位置仅一个单双和一个大小结果</div><div class="tablewrap"><table style="min-width:480px"><thead><tr><th>位置</th><th>单双</th><th>大小</th><th>倾向强度（单双/大小）</th><th>阶段样本数（单双/大小）</th></tr></thead><tbody>'+tableRows+'</tbody></table></div></div>'
+   return '<div class="panel"><div class="barhead"><div><h2>'+m.model_name+'</h2><div class="tiny">'+m.style+' · '+m.description+'</div></div><span class="tag">'+(m.enabled?"运行中":"已停用")+'</span></div><div class="tiny" style="margin:10px 0">目标期号 '+latestPeriod+' · '+(rows[0]?.stage_key?stageName[rows[0].stage_key]:"等待生成")+' · 每个模型每期固定5单5双、5大5小；每个位置仅一个单双和一个大小结果</div><div class="tablewrap"><table style="min-width:480px"><thead><tr><th>位置</th><th>单双</th><th>大小</th><th>倾向强度（单双/大小）</th><th>阶段样本数（单双/大小）</th></tr></thead><tbody>'+tableRows+'</tbody></table></div></div>'
   }).join("");
   stats.innerHTML=models.map(m=>{
    const settled=preds.filter(x=>x.model_key===m.model_key&&x.settled_at);
