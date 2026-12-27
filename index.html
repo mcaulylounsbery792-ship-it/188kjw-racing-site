@@ -186,14 +186,14 @@ th,td{padding:7px 5px;font-size:11px;overflow-wrap:anywhere;word-break:break-wor
   <div class="tiny">净结果按每次命中净盈利=下注金额×0.92计算，并扣除此前未命中的下注金额。</div>
  </div>
  <div class="panel">
-  <div class="barhead"><div><h2>历史 TOP1 回测汇总</h2><div class="tiny">使用本次查询到的103个完整阶段；未完整结束的阶段不计入</div></div><span class="tag">历史样本</span></div>
+  <div class="barhead"><div><h2>历史 TOP1 回测汇总</h2><div class="tiny">使用数据库中104个完整阶段；未完整结束的阶段不计入</div></div><span class="tag">历史样本</span></div>
   <div class="audit-grid">
-   <div class="audit-kpi"><div class="label">累计下注</div><strong>12,200</strong><small>金额单位与起始下注相同</small></div>
-   <div class="audit-kpi"><div class="label">模拟净盈亏</div><strong style="color:var(--mint)">+1,624</strong><small>已扣除未中金额</small></div>
-   <div class="audit-kpi"><div class="label">命中 / 未中</div><strong>96 / 76</strong><small>共172次实际下注</small></div>
+   <div class="audit-kpi"><div class="label">累计下注</div><strong>5,530</strong><small>金额单位与起始下注相同</small></div>
+   <div class="audit-kpi"><div class="label">模拟净盈亏</div><strong style="color:var(--mint)">+921.20</strong><small>已扣除未中金额</small></div>
+   <div class="audit-kpi"><div class="label">命中 / 未中</div><strong>96 / 79</strong><small>共175次实际下注</small></div>
    <div class="audit-kpi"><div class="label">最高单次下注</div><strong>270</strong><small>已结算样本中的最高值</small></div>
   </div>
-  <div class="notice">说明：这组回测采用10→30→90作为首次回合；若阶段全部未中，后续阶段采用30→90→270，7-0阶段在前三期仍未中时第四期下注810。历史统计口径和金额规则以本页为准。样本结果可能受TOP1历史快照覆盖范围、阶段完整性影响。</div>
+  <div class="notice">说明：按数据库已结算的104个完整阶段逐期回测；首个纳入阶段从10起步，阶段全未中后下一阶段从30起步，任意一期命中后下一阶段重置为10。逐期明细与汇总使用同一计算口径。当前样本中没有出现7-0阶段前三期全未中、需要下注第四期810的完整情况，因此历史最高实际下注为270；规则仍保留第四期810。</div>
  </div>
  <div class="panel">
   <div class="barhead"><div><h2>TOP1逐期下注明细</h2><div class="tiny" id="moneyRecordSummary">正在读取历史阶段记录…</div></div><span class="tag">逐笔明细</span></div>
@@ -407,7 +407,7 @@ async function moneySimRecords(){
    if(ordered.length<expected)continue;
    let stake=nextStageBase,lossCarry=0,stageHit=false;
    for(const r of ordered.slice(0,expected)){
-    const net=r.hit===true?stake*0.92-lossCarry:-stake;
+    const net=r.hit===true?stake*0.92:-stake;
     cumulative+=net;betCount++;if(r.hit===true){hitCount++;stageHit=true}else{missCount++;lossCarry+=stake}
     const market=r.market==="parity"?"单双":"大小";
     const actual=String(r.actual??"—").replace(/^"|"$/g,"");
