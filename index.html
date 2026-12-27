@@ -167,15 +167,16 @@ async function showStageLineDetail(key){
  const x=stageBestCache.lines.find((v)=>[v.model_key,v.position,v.market].join("|")===key);
  if(!x)return;
  const name=stageModelNames[x.model_key]||x.model_key,market=x.market==="parity"?"单双":"大小";
- const stream=stageBestCache.preds.filter(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market&&p.stage_key===stageBestCache.stage).sort((a,b)=>String(b.target_period).localeCompare(String(a.target_period)));
- const next=stream.find(p=>String(p.target_period)===String(stageBestCache.target)&&!p.settled_at);
- const settled=stream.filter(p=>p.settled_at);
- const recent=settled.slice(0,20);
+ const allStream=stageBestCache.preds.filter(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market).sort((a,b)=>String(b.target_period).localeCompare(String(a.target_period)));
+ const stageStream=allStream.filter(p=>p.stage_key===stageBestCache.stage);
+ const next=stageStream.filter(p=>!p.settled_at)[0]||allStream.filter(p=>!p.settled_at)[0];
+ const settled=allStream.filter(p=>p.settled_at);
+ const recent=settled.slice(0,10);
  const panel=$("stageLineDetail");
  panel.style.display="block";
  panel.innerHTML='<div class="barhead"><div><h2>'+name+' · 第'+x.position+'位 · '+market+'</h2><div class="tiny">线路详情 · '+stageBestCache.stage+'阶段</div></div><button type="button" onclick="document.getElementById(\'stageLineDetail\').style.display=\'none\'">收起 ×</button></div>'+
- '<div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><strong>第'+x.position+'位 · '+market+'</strong><span>线路定义</span></div><div class="kpi"><strong class="stage-next">'+(next?next.prediction:"待生成")+'</strong><span>下期 '+stageBestCache.target+' 期预测</span></div><div class="kpi"><strong>'+Number(x.hit_rate_pct||0).toFixed(1)+'%</strong><span>历史命中率（'+x.hit_count+'/'+x.settled_count+'）</span></div></div>'+
- '<h3 style="margin-top:14px">这条线路近期记录（最近20期）</h3><div class="tablewrap"><table style="min-width:560px"><thead><tr><th>目标期号</th><th>当期预测</th><th>实际结果</th><th>结算</th></tr></thead><tbody>'+
+ '<div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><strong>第'+x.position+'位 · '+market+'</strong><span>线路定义</span></div><div class="kpi"><strong class="stage-next">'+(next?next.prediction:"待生成")+'</strong><span>下期 '+(next?next.target_period:"等待下一期")+' 期预测</span></div><div class="kpi"><strong>'+Number(x.hit_rate_pct||0).toFixed(1)+'%</strong><span>历史命中率（'+x.hit_count+'/'+x.settled_count+'）</span></div></div>'+
+ '<h3 style="margin-top:14px">这条线路近期记录（最近10期，跨三个阶段）</h3><div class="tablewrap"><table style="min-width:560px"><thead><tr><th>目标期号</th><th>当期预测</th><th>实际结果</th><th>结算</th></tr></thead><tbody>'+
  (recent.map(p=>'<tr><td>'+p.target_period+'</td><td><b>'+p.prediction+'</b></td><td>'+(p.actual||"—")+'</td><td>'+(p.hit?'<span style="color:var(--mint)">命中</span>':'<span style="color:#ffaaaa">未中</span>')+'</td></tr>').join("")||'<tr><td colspan="4" class="empty">该线路当前阶段还没有已结算记录</td></tr>')+
  '</tbody></table></div>';
  panel.scrollIntoView({behavior:"smooth",block:"start"});
@@ -192,11 +193,12 @@ async function stageBestLines(){
   const lines=rankRows.filter(x=>x.snapshot_target_period===snap).sort((a,b)=>a.rank_no-b.rank_no);
   stageBestCache={lines,preds,stage,target:snap};
   const stageLabel={"1-3":"第一阶段（期号尾数1–3）","4-6":"第二阶段（期号尾数4–6）","7-0":"第三阶段（期号尾数7–0）"}[stage]||stage;
-  $("stageBestInfo").textContent=stageLabel+" · 本阶段目标期号 "+snap+" · 点击任意线路名称查看该线路详细预测和近期记录";
+  $("stageBestInfo").textContent=stageLabel+" · 本阶段目标期号 "+snap+" · 点击任意线路名称查看该线路下期预测和最近10期记录（覆盖三个阶段）";
   body.innerHTML=lines.map(x=>{
-   const stream=preds.filter(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market&&p.stage_key===stage);
-   const next=stream.filter(p=>!p.settled_at).sort((a,b)=>String(b.target_period).localeCompare(String(a.target_period)))[0];
-   const recent=stream.filter(p=>p.settled_at).slice(0,8);
+   const allStream=preds.filter(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market).sort((a,b)=>String(b.target_period).localeCompare(String(a.target_period)));
+   const stageStream=allStream.filter(p=>p.stage_key===stage);
+   const next=stageStream.filter(p=>!p.settled_at)[0]||allStream.filter(p=>!p.settled_at)[0];
+   const recent=allStream.filter(p=>p.settled_at).slice(0,10);
    const market=x.market==="parity"?"单双":"大小";
    const key=[x.model_key,x.position,x.market].join("|");
    const record=recent.length?recent.map(p=>'<span class="stage-dot '+(p.hit?"hit":"miss")+'">'+String(p.target_period).slice(-3)+' '+(p.hit?"中":"挂")+'</span>').join(""):"<span class='tiny'>点击线路查看记录</span>";
