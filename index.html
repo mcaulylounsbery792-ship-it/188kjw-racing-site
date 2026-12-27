@@ -196,6 +196,11 @@ th,td{padding:7px 5px;font-size:11px;overflow-wrap:anywhere;word-break:break-wor
   <div class="notice">说明：这组回测采用10→30→90作为首次回合；若阶段全部未中，后续阶段采用30→90→270，7-0阶段在前三期仍未中时第四期下注810。历史统计口径和金额规则以本页为准。样本结果可能受TOP1历史快照覆盖范围、阶段完整性影响。</div>
  </div>
  <div class="panel">
+  <div class="barhead"><div><h2>TOP1逐期下注明细</h2><div class="tiny" id="moneyRecordSummary">正在读取历史阶段记录…</div></div><span class="tag">逐笔明细</span></div>
+  <div class="tablewrap"><table style="min-width:760px"><thead><tr><th>阶段</th><th>目标期号</th><th>位置 / 玩法</th><th>预测</th><th>实际</th><th>下注金额</th><th>结果</th><th>本笔净盈亏</th><th>累计净盈亏</th></tr></thead><tbody id="moneyRecordRows"><tr><td colspan="9" class="empty">正在读取记录…</td></tr></tbody></table></div>
+  <div class="tiny" style="margin-top:9px">只列出实际下注的期次；阶段命中后立即停止该阶段后续下注。未完整结束的阶段暂不纳入回测。</div>
+ </div>
+ <div class="panel">
   <h2>资金风险提醒</h2>
   <ul class="muted">
    <li>连续未中会使下注金额按3倍增长，资金需求增长很快。</li>
@@ -235,7 +240,7 @@ const API="https://szoxvqduuxwqbhfelgsm.supabase.co/rest/v1",KEY="sb_publishable
 let all=[],page=0,size=30,fp="",fd="",active="home",lastSeenPeriod="",lastHomeReadyPeriod="";const $=x=>document.getElementById(x),pad=n=>String(n).padStart(2,"0"),date=x=>x?new Date(x).toLocaleString("zh-CN",{hour12:false}):"—";
 async function get(q){let r=await fetch(API+q,{headers:HEAD,cache:"no-store"});if(!r.ok)throw Error("数据库请求失败 "+r.status);return r.json()}
 function nums(x){return Array.isArray(x)?x.map(Number).filter(n=>n>=1&&n<=10):[]}
-function tab(id){active=id;document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="history")history();if(id==="fiveModels"){fiveModels();stageTopOneHistory();}if(id==="freq")frequency();if(id==="omit")omission();if(id==="trend")trend();if(id==="model")model();if(id==="strategy")strategy();if(id==="streaklab")streakLab()}
+function tab(id){active=id;document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="history")history();if(id==="fiveModels"){fiveModels();stageTopOneHistory();}if(id==="moneySim")moneySimRecords();if(id==="freq")frequency();if(id==="omit")omission();if(id==="trend")trend();if(id==="model")model();if(id==="strategy")strategy();if(id==="streaklab")streakLab()}
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 let streakLabCache=[];let streakHomeScope=new Map();
 const streakCategoryNames={number_top_4:"4码",number_top_5:"5码",number_top_6:"6码",number_top_7:"7码",number_top_8:"8码",number_top_9:"9码",size:"大小",parity:"单双",dragon_tiger:"龙虎"};
@@ -380,6 +385,42 @@ async function stageTopOneHistory(){
   }).join("")||'<tr><td colspan="4" class="empty">暂无记录</td></tr>';
  }catch(e){host.innerHTML='<tr><td colspan="4" class="empty">TOP 1记录读取失败：'+e.message+'</td></tr>'}
 }
+async function moneySimRecords(){
+ const body=$("moneyRecordRows"),summary=$("moneyRecordSummary");if(!body)return;
+ try{
+  async function getAll(path){const out=[];let offset=0,batch=[];do{batch=await get(path+"&limit=1000&offset="+offset);out.push(...batch);offset+=batch.length}while(batch.length===1000);return out}
+  const [tops,results]=await Promise.all([
+   getAll("/racing_stage_best_lines?select=snapshot_target_period,stage_key,rank_no,model_key,position,market&rank_no=eq.1&order=snapshot_target_period.asc"),
+   getAll("/racing_five_stage_results?select=stage_start_period,period,model_key,stage_key,position,market,prediction,actual,hit&order=period.asc")
+  ]);
+  const groups=new Map();
+  for(const t of tops){const k=[t.snapshot_target_period,t.stage_key,t.model_key,t.position,t.market].join("|");groups.set(k,{top:t,rows:[]})}
+  for(const r of results){const k=[r.stage_start_period,r.stage_key,r.model_key,r.position,r.market].join("|");const g=groups.get(k);if(g)g.rows.push(r)}
+  const stages=[...groups.values()].filter(g=>g.rows.length).sort((a,b)=>BigInt(a.top.snapshot_target_period)<BigInt(b.top.snapshot_target_period)?-1:1);
+  const byStage=new Map();
+  for(const g of stages){const key=[g.top.snapshot_target_period,g.top.stage_key,g.top.model_key,g.top.position,g.top.market].join("|");if(!byStage.has(key))byStage.set(key,g)}
+  const stageGroups=[...byStage.values()].sort((a,b)=>BigInt(a.top.snapshot_target_period)<BigInt(b.top.snapshot_target_period)?-1:1);
+  let nextStageBase=10,cumulative=0,betCount=0,hitCount=0,missCount=0,html=[];
+  for(const g of stageGroups){
+   const expected=g.top.stage_key==="7-0"?4:3;
+   const ordered=g.rows.slice().sort((a,b)=>BigInt(a.period)<BigInt(b.period)?-1:1);
+   if(ordered.length<expected)continue;
+   let stake=nextStageBase,lossCarry=0,stageHit=false;
+   for(const r of ordered.slice(0,expected)){
+    const net=r.hit===true?stake*0.92-lossCarry:-stake;
+    cumulative+=net;betCount++;if(r.hit===true){hitCount++;stageHit=true}else{missCount++;lossCarry+=stake}
+    const market=r.market==="parity"?"单双":"大小";
+    const actual=String(r.actual??"—").replace(/^"|"$/g,"");
+    html.push("<tr><td>"+g.top.stage_key+"</td><td>"+r.period+"</td><td>第"+r.position+"位 · "+market+"</td><td>"+String(r.prediction??"—")+"</td><td>"+actual+"</td><td>"+stake.toLocaleString("en-US")+"</td><td style='color:"+(r.hit===true?"var(--mint)":"#ff9c9c")+"'>"+(r.hit===true?"命中":"未中")+"</td><td style='color:"+(net>=0?"var(--mint)":"#ff9c9c")+"'>"+(net>=0?"+":"")+net.toFixed(2)+"</td><td style='color:"+(cumulative>=0?"var(--mint)":"#ff9c9c")+"'>"+(cumulative>=0?"+":"")+cumulative.toFixed(2)+"</td></tr>");
+    if(r.hit===true)break;
+    stake*=3;
+   }
+   nextStageBase=stageHit?10:30;
+  }
+  body.innerHTML=html.reverse().join("")||"<tr><td colspan='9' class='empty'>暂无完整阶段下注记录</td></tr>";
+  summary.textContent="已列出 "+betCount+" 笔实际下注 · 命中 "+hitCount+" 笔 · 未中 "+missCount+" 笔 · 当前展示按新到旧排序";
+ }catch(e){body.innerHTML="<tr><td colspan='9' class='empty'>逐期记录读取失败："+e.message+"</td></tr>";summary.textContent="读取失败，请稍后重试"}
+}
 async function fiveModels(){
  const cards=$("fiveModelCards"),stats=$("fiveModelStats");
  try{
@@ -520,6 +561,6 @@ async function pollForNewDraw(){
  }catch(e){$("status").textContent="实时同步暂时失败 · "+e.message}
  finally{fastPollBusy=false}
 }
-Promise.all([latest(),load(),history(),fiveModels(),stageTopOneHistory(),stageBestLines()]).catch(e=>$("status").textContent=e.message);
+Promise.all([latest(),load(),history(),fiveModels(),stageTopOneHistory(),stageBestLines(),moneySimRecords()]).catch(e=>$("status").textContent=e.message);
 setInterval(()=>{pollForNewDraw()},5000);
 </script></body></html>
