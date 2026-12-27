@@ -436,6 +436,21 @@ async function researchMonitor(){
 }
 
 async function refresh(){try{await Promise.all([latest(),load(),homePicks(),forecastSnapshots(),researchMonitor()]);if(active==="freq")frequency();if(active==="omit")omission();if(active==="trend")trend();if(active==="model")model()}catch(e){$("status").textContent=e.message}}
-let fastPollBusy=false;async function pollForNewDraw(){if(fastPollBusy)return;fastPollBusy=true;try{const [drawRows,pipelineRows]=await Promise.all([get("/latest_draw?select=period&limit=1"),get("/racing_home_pipeline_status?select=latest_period,processed_period,recommendations_ready&limit=1")]);const p=String(drawRows[0]?.period||"");const state=pipelineRows[0];if(p&&p!==lastSeenPeriod){await latest();await load();$("status").textContent="新期开奖已采集 · 正在更新首页最优推荐"}if(state?.recommendations_ready&&String(state.latest_period)===p&&lastHomeReadyPeriod!==p){await Promise.all([homePicks(),forecastSnapshots(),researchMonitor()]);lastHomeReadyPeriod=p;$("status").textContent="最新一期与首页最优推荐已同步 · 5秒检测中"}else if(p&&state&&!state.recommendations_ready){$("status").textContent="新期开奖已入库 · 最优推荐计算中"}}catch(e){$("status").textContent="快速检测暂时失败 · "+e.message}finally{fastPollBusy=false}}
-Promise.all([latest(),load(),history(),fiveModels(),stageTopOneHistory(),stageBestLines()]).catch(e=>$("status").textContent=e.message);setInterval(()=>{Promise.all([latest(),load(),...(active==="fiveModels"?[fiveModels(),stageTopOneHistory()]:[]),stageBestLines()]).catch(e=>$("status").textContent=e.message)},5000);
+let fastPollBusy=false;
+async function pollForNewDraw(){
+ if(fastPollBusy)return;
+ fastPollBusy=true;
+ try{
+  const drawRows=await get("/latest_draw?select=period&limit=1");
+  const p=String(drawRows[0]?.period||"");
+  if(p&&p!==lastSeenPeriod){
+   await Promise.all([latest(),load(),homePicks(),forecastSnapshots(),researchMonitor(),stageBestLines(),...(active==="fiveModels"?[fiveModels(),stageTopOneHistory()]:[])]);
+   lastHomeReadyPeriod=p;
+   $("status").textContent="新期开奖已采集 · 阶段记录与下一阶段推荐已同步";
+  }
+ }catch(e){$("status").textContent="实时同步暂时失败 · "+e.message}
+ finally{fastPollBusy=false}
+}
+Promise.all([latest(),load(),history(),fiveModels(),stageTopOneHistory(),stageBestLines()]).catch(e=>$("status").textContent=e.message);
+setInterval(()=>{pollForNewDraw()},5000);
 </script></body></html>
