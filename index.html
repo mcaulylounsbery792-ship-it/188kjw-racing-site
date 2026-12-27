@@ -46,6 +46,11 @@ body{background:radial-gradient(850px 460px at 92% -8%,rgba(44,108,148,.22),tran
 .edge-value{text-align:right;font-variant-numeric:tabular-nums;color:#d8e7f7}
 @media(max-width:740px){.shell{padding-top:14px}.nav{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px}.audit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor-grid{grid-template-columns:1fr}.audit-kpi strong{font-size:20px}}
 
+
+/* Minimal mode: retain draw overview/history and model research only. */
+.nav button[data-tab="freq"],.nav button[data-tab="omit"],.nav button[data-tab="trend"],.nav button[data-tab="strategy"],.nav button[data-tab="streaklab"]{display:none!important}
+#freq,#omit,#trend,#strategy,#streaklab{display:none!important}
+#home .panel:has(#homePickGrid),#home .panel:has(#forecastSummary),#home .panel:has(#researchMonitor),#home .monitor-grid{display:none!important}
 </style></head><body><main class="shell">
 <header class="head"><div><div class="logo"><i>188KJW</i> 赛车数据研究平台</div><div class="sub">开奖数据 · 历史记录 · 号码统计 · 走势分析 · 模型研究</div></div><div class="status" id="status">连接数据中…</div></header>
 <nav class="nav"><button class="active" data-tab="home">总览首页</button><button data-tab="history">历史开奖记录</button><button data-tab="freq">号码频率</button><button data-tab="omit">遗漏分析</button><button data-tab="trend">走势分析</button><button data-tab="model">模型研究</button><button data-tab="strategy">下期预测参考</button><button data-tab="streaklab">连挂优化实验室</button></nav>
