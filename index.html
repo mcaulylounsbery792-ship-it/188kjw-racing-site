@@ -168,12 +168,12 @@ async function showStageLineDetail(key){
  if(!x)return;
  const name=stageModelNames[x.model_key]||x.model_key,market=x.market==="parity"?"单双":"大小";
  const allStream=stageBestCache.preds.filter(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market).sort((a,b)=>String(b.target_period).localeCompare(String(a.target_period)));
- const stageStream=allStream.filter(p=>p.stage_key===stageBestCache.stage);
- const next=stageStream.filter(p=>!p.settled_at)[0]||allStream.filter(p=>!p.settled_at)[0];
+ const nextStage={"1-3":"4-6","4-6":"7-0","7-0":"1-3"}[stageBestCache.stage];
+ const next=allStream.filter(p=>p.stage_key===nextStage&&!p.settled_at).sort((a,b)=>String(a.target_period).localeCompare(String(b.target_period)))[0];
  const settled=allStream.filter(p=>p.settled_at),recent=settled.slice(0,10);
  const panel=$("stageLineDetail");panel.style.display="block";
  panel.innerHTML='<div class="barhead"><div><h2>'+name+' · 第'+x.position+'位 · '+market+'</h2></div><button type="button" onclick="document.getElementById(\'stageLineDetail\').style.display=\'none\'">收起 ×</button></div>'+
- '<div class="kpis" style="grid-template-columns:1fr"><div class="kpi"><strong class="stage-next">'+(next?next.prediction:"等待生成")+'</strong><span>下期预测 · '+(next?next.target_period:"—")+'期</span></div></div>'+
+ '<div class="kpis" style="grid-template-columns:1fr"><div class="kpi"><strong class="stage-next">'+(next?next.prediction:"阶段开始后生成")+'</strong><span>下阶段预测 · '+(stageName[nextStage]||nextStage)+(next?" · "+next.target_period+"期":"")+'</span></div></div>'+
  '<h3 style="margin-top:12px">近期10期记录</h3><div class="stage-recent">'+(recent.map(p=>'<span class="stage-dot '+(p.hit?"hit":"miss")+'">'+String(p.target_period).slice(-3)+' '+(p.hit?"中":"挂")+'</span>').join("")||'<span class="tiny">暂无已结算记录</span>')+'</div>'+
  '<div class="tiny" style="margin-top:10px">当前连挂：'+Number(x.current_miss_streak||0)+'期　·　历史最长连挂：'+Number(x.max_miss_streak||0)+'期</div>';
  panel.scrollIntoView({behavior:"smooth",block:"start"});
@@ -190,15 +190,15 @@ async function stageBestLines(){
   const lines=rankRows.filter(x=>x.snapshot_target_period===snap).sort((a,b)=>a.rank_no-b.rank_no);
   stageBestCache={lines,preds,stage,target:snap};
   const stageLabel={"1-3":"第一阶段（尾数1–3）","4-6":"第二阶段（尾数4–6）","7-0":"第三阶段（尾数7–0）"}[stage]||stage;
-  $("stageBestInfo").textContent=stageLabel+" · 点击线路查看下期预测和近期10期记录";
+  const nextStage={"1-3":"4-6","4-6":"7-0","7-0":"1-3"}[stage];
+  $("stageBestInfo").textContent=stageLabel+" · 展示下阶段预测、近期10期记录和连挂数据";
   body.innerHTML=lines.map(x=>{
    const allStream=preds.filter(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market).sort((a,b)=>String(b.target_period).localeCompare(String(a.target_period)));
-   const stageStream=allStream.filter(p=>p.stage_key===stage);
-   const next=stageStream.filter(p=>!p.settled_at)[0]||allStream.filter(p=>!p.settled_at)[0];
+   const next=allStream.filter(p=>p.stage_key===nextStage&&!p.settled_at).sort((a,b)=>String(a.target_period).localeCompare(String(b.target_period)))[0];
    const recent=allStream.filter(p=>p.settled_at).slice(0,10);
    const market=x.market==="parity"?"单双":"大小",key=[x.model_key,x.position,x.market].join("|");
    const record=recent.length?recent.map(p=>'<span class="stage-dot '+(p.hit?"hit":"miss")+'">'+String(p.target_period).slice(-3)+' '+(p.hit?"中":"挂")+'</span>').join(""):"<span class='tiny'>暂无记录</span>";
-   return '<tr><td><b>#'+x.rank_no+'</b></td><td><button class="stage-line-btn" type="button" data-stage-key="'+key+'">'+(stageModelNames[x.model_key]||x.model_key)+'</button><br><span class="tiny">第'+x.position+'位 · '+market+'</span></td><td><b class="stage-next">'+(next?next.prediction:"等待生成")+'</b><br><span class="tiny">'+(next?next.target_period+"期":"—")+'</span></td><td><div class="stage-recent">'+record+'</div></td><td>'+Number(x.current_miss_streak||0)+'期</td><td>'+Number(x.max_miss_streak||0)+'期</td></tr>';
+   return '<tr><td><b>#'+x.rank_no+'</b></td><td><button class="stage-line-btn" type="button" data-stage-key="'+key+'">'+(stageModelNames[x.model_key]||x.model_key)+'</button><br><span class="tiny">第'+x.position+'位 · '+market+'</span></td><td><b class="stage-next">'+(next?next.prediction:"阶段开始后生成")+'</b><br><span class="tiny">'+(next?(stageName[next.stage_key]||next.stage_key)+" · "+next.target_period+"期":(stageName[nextStage]||nextStage))+'</span></td><td><div class="stage-recent">'+record+'</div></td><td>'+Number(x.current_miss_streak||0)+'期</td><td>'+Number(x.max_miss_streak||0)+'期</td></tr>';
   }).join("");
   body.querySelectorAll("[data-stage-key]").forEach(btn=>btn.addEventListener("click",()=>showStageLineDetail(btn.dataset.stageKey)));
  }catch(e){body.innerHTML='<tr><td colspan="6" class="empty">阶段排行榜暂时无法读取：'+e.message+'</td></tr>'}
