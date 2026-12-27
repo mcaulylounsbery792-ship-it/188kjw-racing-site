@@ -106,6 +106,23 @@ th,td{padding:7px 5px;font-size:11px;overflow-wrap:anywhere;word-break:break-wor
 @media(max-width:360px){
  .stage-list{grid-template-columns:1fr}
 }
+
+/* Hide non-essential demo-style explanations; keep all data and live status */
+.stage-footnote,
+#home .home-picks>.notice,
+#home #forecastSummary + .notice,
+#home #performanceRows + .tiny,
+#fiveModels .notice,
+#fiveModels .barhead .tiny:not(#fiveModelSummary),
+#freq .tiny,
+#omit .tiny,
+#model .muted,
+#model .notice,
+#strategy>.panel:first-child .notice,
+#strategy .strategy-cards~.notice,
+#streaklab .panel>.notice,
+#streaklab .panel>.tiny:last-child,
+.shell> .tiny[style*="text-align:center"]{display:none!important}
 </style></head><body><main class="shell">
 <header class="head"><div><div class="logo"><i>188KJW</i> 赛车数据研究平台</div><div class="sub">开奖 · 历史记录 · 五模型单双/大小研究</div></div><div class="status" id="status">连接数据中…</div></header>
 <nav class="nav"><button class="active" data-tab="home">最新开奖</button><button data-tab="history">历史开奖记录</button><button data-tab="fiveModels">五模型预测</button><button data-tab="freq">号码频率</button><button data-tab="omit">遗漏分析</button><button data-tab="trend">走势分析</button><button data-tab="model">模型研究</button><button data-tab="strategy">下期预测参考</button><button data-tab="streaklab">连挂优化实验室</button></nav>
