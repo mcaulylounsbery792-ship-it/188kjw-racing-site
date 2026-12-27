@@ -311,15 +311,20 @@ async function stageTopOneHistory(){
   if(latest){
    const target=(BigInt(latest)+1n).toString(),cycle=stageCycleStart(target);
    const currentTop=tops.find(x=>x.snapshot_target_period===cycle);
+   let pendingRow={period:target,position:null,market:null,prediction:"生成中",hit:null,pending:true};
    if(currentTop){
+    pendingRow.position=currentTop.position;
+    pendingRow.market=currentTop.market;
     const pending=await get("/racing_five_stage_predictions?select=stage_start_period,model_key,position,market,prediction&stage_start_period=eq."+cycle+"&model_key=eq."+currentTop.model_key+"&position=eq."+currentTop.position+"&market=eq."+currentTop.market+"&limit=1");
-    if(pending[0])rows.unshift({period:target,position:currentTop.position,market:currentTop.market,prediction:pending[0].prediction,hit:null,pending:true});
+    if(pending[0])pendingRow.prediction=pending[0].prediction;
    }
+   // Always reserve the next period row, even while the new stage TOP1 is still being generated.
+   rows.unshift(pendingRow);
   }
   host.innerHTML=rows.map(x=>{
-   const play=x.market==="parity"?"单双（"+(x.prediction||"—")+"）":"大小（"+(x.prediction||"—")+"）";
+   const play=x.pending&&!x.market?"阶段TOP1生成中":(x.market==="parity"?"单双（"+(x.prediction||"—")+"）":"大小（"+(x.prediction||"—")+"）");
    const status=x.pending?'<b style="color:var(--gold)">待开奖</b>':(x.hit?'<b style="color:var(--mint)">命中</b>':'<b style="color:#ff9c9c">不中</b>');
-   return '<tr><td>'+x.period+'</td><td>第'+x.position+'位</td><td>'+play+'</td><td>'+status+'</td></tr>';
+   return '<tr><td>'+x.period+'</td><td>'+(x.position?"第"+x.position+"位":"—")+'</td><td>'+play+'</td><td>'+status+'</td></tr>';
   }).join("")||'<tr><td colspan="4" class="empty">暂无记录</td></tr>';
  }catch(e){host.innerHTML='<tr><td colspan="4" class="empty">TOP 1记录读取失败：'+e.message+'</td></tr>'}
 }
