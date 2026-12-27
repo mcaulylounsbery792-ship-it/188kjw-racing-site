@@ -195,12 +195,12 @@ async function stageBestLines(){
   $("stageBestInfo").textContent=stageLabel+" · 本阶段目标期号 "+snap+" · 点击任意线路名称查看该线路详细预测和近期记录";
   body.innerHTML=lines.map(x=>{
    const stream=preds.filter(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market&&p.stage_key===stage);
-   const next=stream.find(p=>String(p.target_period)===String(snap)&&!p.settled_at);
+   const next=stream.filter(p=>!p.settled_at).sort((a,b)=>String(b.target_period).localeCompare(String(a.target_period)))[0];
    const recent=stream.filter(p=>p.settled_at).slice(0,8);
    const market=x.market==="parity"?"单双":"大小";
    const key=[x.model_key,x.position,x.market].join("|");
    const record=recent.length?recent.map(p=>'<span class="stage-dot '+(p.hit?"hit":"miss")+'">'+String(p.target_period).slice(-3)+' '+(p.hit?"中":"挂")+'</span>').join(""):"<span class='tiny'>点击线路查看记录</span>";
-   return '<tr><td><b>#'+x.rank_no+'</b></td><td><button class="stage-line-btn" type="button" data-stage-key="'+key+'">'+(stageModelNames[x.model_key]||x.model_key)+'</button><br><span class="tiny">第'+x.position+'位 · '+market+'</span></td><td><b>'+Number(x.hit_rate_pct||0).toFixed(1)+'%</b></td><td>'+x.hit_count+'/'+x.settled_count+'</td><td>'+x.current_miss_streak+'期</td><td>'+x.max_miss_streak+'期</td><td><span class="stage-next">'+(next?next.prediction:"待生成")+'</span><br><span class="tiny">'+(next?"第"+x.position+"位 · "+market+" · "+snap+"期":"等待下期预测")+'</span></td><td><div class="stage-recent">'+record+'</div></td></tr>';
+   return '<tr><td><b>#'+x.rank_no+'</b></td><td><button class="stage-line-btn" type="button" data-stage-key="'+key+'">'+(stageModelNames[x.model_key]||x.model_key)+'</button><br><span class="tiny">第'+x.position+'位 · '+market+'</span></td><td><b>'+Number(x.hit_rate_pct||0).toFixed(1)+'%</b></td><td>'+x.hit_count+'/'+x.settled_count+'</td><td>'+x.current_miss_streak+'期</td><td>'+x.max_miss_streak+'期</td><td><span class="stage-next">'+(next?next.prediction:"待生成")+'</span><br><span class="tiny">'+(next?"第"+x.position+"位 · "+market+" · "+next.target_period+"期":"该线路当前没有未结算预测")+'</span></td><td><div class="stage-recent">'+record+'</div></td></tr>';
   }).join("");
   body.querySelectorAll("[data-stage-key]").forEach(btn=>btn.addEventListener("click",()=>showStageLineDetail(btn.dataset.stageKey)));
  }catch(e){body.innerHTML='<tr><td colspan="8" class="empty">阶段排行榜暂时无法读取：'+e.message+'</td></tr>'}
