@@ -129,6 +129,11 @@ th,td{padding:7px 5px;font-size:11px;overflow-wrap:anywhere;word-break:break-wor
 <header class="head"><div><div class="logo"><i>188KJW</i> 赛车数据研究平台</div><div class="sub">开奖 · 历史记录 · 五模型单双/大小研究</div></div><div class="status" id="status">连接数据中…</div></header>
 <nav class="nav"><button class="active" data-tab="home">最新开奖</button><button data-tab="history">历史开奖记录</button><button data-tab="fiveModels">五模型预测</button><button data-tab="freq">号码频率</button><button data-tab="omit">遗漏分析</button><button data-tab="trend">走势分析</button><button data-tab="model">模型研究</button><button data-tab="strategy">下期预测参考</button><button data-tab="streaklab">连挂优化实验室</button></nav>
 <section class="page active" id="home"><div class="grid"><div class="panel"><div class="barhead"><h2>最新一期开奖</h2><span class="tag">实时数据</span></div><div class="period" id="period">读取中…</div><div class="meta"><span id="drawTime">开奖时间：—</span><span id="fetchTime">采集时间：—</span></div><div class="balls" id="balls"></div><div class="kpis"><div class="kpi"><strong id="sum">—</strong><span>冠亚和值</span></div><div class="kpi"><strong id="oe">—</strong><span>冠亚单双</span></div><div class="kpi"><strong id="dt">—</strong><span>冠亚龙虎</span></div><div class="kpi"><strong id="size">—</strong><span>冠亚大小</span></div></div></div><div class="panel"><h2>数据概况</h2><div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><strong id="total">—</strong><span>已收录期数</span></div><div class="kpi"><strong id="latest">—</strong><span>最新期号</span></div><div class="kpi"><strong>500</strong><span>单次分析上限</span></div><div class="kpi"><strong>5秒</strong><span>首页新期开奖检测</span></div></div><div class="notice">每5秒检查最新开奖数据；发现新期开奖后自动更新。</div></div></div>
+ <div class="panel" id="stageTopOnePanel">
+  <div class="barhead"><div><h2>阶段最优十条线路 · TOP 1 逐期记录</h2></div><span class="tag">按期号排列</span></div>
+  <div id="stageTopOneStreak" class="home-pick-meta" style="margin:10px 0"><span>当前连挂：计算中</span><span>历史最高连挂：计算中</span></div>
+  <div class="tablewrap"><table><thead><tr><th>期号</th><th>位置</th><th>玩法</th><th>结果</th></tr></thead><tbody id="stageTopOneHistory"><tr><td colspan="4" class="empty">正在读取记录…</td></tr></tbody></table></div>
+ </div>
 <div class="panel" id="stageBestPanel">
  <div class="barhead"><div><h2>阶段最优十条线路</h2><div class="tiny" id="stageBestInfo">按阶段固定预测统计命中与连挂；阶段内预测不变</div></div><span class="tag">阶段切换时更新</span></div>
  <div id="stageBestRows" class="stage-list"><div class="empty">正在分析阶段最优线路…</div></div>
@@ -142,11 +147,6 @@ th,td{padding:7px 5px;font-size:11px;overflow-wrap:anywhere;word-break:break-wor
    <div class="kpi"><strong>1–3</strong><span>第一阶段</span></div><div class="kpi"><strong>4–6</strong><span>第二阶段</span></div><div class="kpi"><strong>7–0</strong><span>第三阶段</span></div>
   </div>
   <div class="notice">每个模型在每个阶段周期只生成一组固定预测。阶段内每期开奖均用这组预测结算；每个位置分别给出单双和大小结果，不预测号码。大小定义：1–5为小，6–10为大。</div>
- </div>
- <div class="panel" id="stageTopOnePanel">
-  <div class="barhead"><div><h2>阶段最优十条线路 · TOP 1 逐期记录</h2></div><span class="tag">按期号排列</span></div>
-  <div id="stageTopOneStreak" class="home-pick-meta" style="margin:10px 0"><span>当前连挂：计算中</span><span>历史最高连挂：计算中</span></div>
-  <div class="tablewrap"><table><thead><tr><th>期号</th><th>位置</th><th>玩法</th><th>结果</th></tr></thead><tbody id="stageTopOneHistory"><tr><td colspan="4" class="empty">正在读取记录…</td></tr></tbody></table></div>
  </div>
  <div id="fiveModelCards"><div class="panel empty">正在读取五模型预测…</div></div>
  <div class="panel"><div class="barhead"><h2>模型独立历史表现</h2><span class="tiny">只统计开奖前已保存、开奖后已结算的预测</span></div>
@@ -452,7 +452,7 @@ async function pollForNewDraw(){
   const drawRows=await get("/latest_draw?select=period&limit=1");
   const p=String(drawRows[0]?.period||"");
   if(p&&p!==lastSeenPeriod){
-   await Promise.all([latest(),load(),homePicks(),forecastSnapshots(),researchMonitor(),stageBestLines(),...(active==="fiveModels"?[fiveModels(),stageTopOneHistory()]:[])]);
+   await Promise.all([latest(),load(),homePicks(),forecastSnapshots(),researchMonitor(),stageBestLines(),stageTopOneHistory(),...(active==="fiveModels"?[fiveModels()]:[])]);
    lastHomeReadyPeriod=p;
    $("status").textContent="新期开奖已采集 · 阶段记录与下一阶段推荐已同步";
   }else{
