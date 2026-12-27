@@ -144,8 +144,8 @@ th,td{padding:7px 5px;font-size:11px;overflow-wrap:anywhere;word-break:break-wor
   <div class="notice">每个模型在每个阶段周期只生成一组固定预测。阶段内每期开奖均用这组预测结算；每个位置分别给出单双和大小结果，不预测号码。大小定义：1–5为小，6–10为大。</div>
  </div>
  <div class="panel" id="stageTopOnePanel">
-  <div class="barhead"><div><h2>阶段最优十条线路 · TOP 1 历史记录</h2><div class="tiny">只留档每次阶段排行榜十条线路中的第一名，三个阶段分别统计</div></div><span class="tag">独立历史</span></div>
-  <div id="stageTopOneHistory" class="stage-top-one-grid"><div class="empty">正在读取 TOP 1 历史记录…</div></div>
+  <div class="barhead"><div><h2>阶段最优十条线路 · TOP 1 逐期记录</h2></div><span class="tag">按期号排列</span></div>
+  <div class="tablewrap"><table><thead><tr><th>期号</th><th>位置</th><th>玩法</th><th>结果</th></tr></thead><tbody id="stageTopOneHistory"><tr><td colspan="4" class="empty">正在读取记录…</td></tr></tbody></table></div>
  </div>
  <div id="fiveModelCards"><div class="panel empty">正在读取五模型预测…</div></div>
  <div class="panel"><div class="barhead"><h2>模型独立历史表现</h2><span class="tiny">只统计开奖前已保存、开奖后已结算的预测</span></div>
@@ -278,14 +278,15 @@ async function stageBestLines(){
 async function stageTopOneHistory(){
  const host=$("stageTopOneHistory");if(!host)return;
  try{
-  const rows=await get("/racing_stage_best_lines?select=snapshot_target_period,stage_key,rank_no,model_key,position,market,settled_count,hit_count,hit_rate_pct,current_miss_streak,max_miss_streak,score,created_at&rank_no=eq.1&order=snapshot_target_period.desc&limit=150");
-  const groups=[["1-3","第一阶段（1–3）"],["4-6","第二阶段（4–6）"],["7-0","第三阶段（7–0）"]];
-  host.innerHTML=groups.map(([key,label])=>{
-   const list=rows.filter(x=>x.stage_key===key).slice(0,10);
-   return '<article class="stage-top-one-card"><h3>'+label+' · '+list.length+'条</h3>'+
-    (list.map(x=>'<div class="stage-top-one-row"><div><strong>TOP 1</strong> · '+(stageModelNames[x.model_key]||x.model_key)+'</div><div class="stage-top-one-meta">快照期号 '+x.snapshot_target_period+' · 第'+x.position+'位 · '+(x.market==="parity"?"单双":"大小")+'<br>命中率 '+(x.hit_rate_pct==null?"—":Number(x.hit_rate_pct).toFixed(1)+"%")+' · 已结算 '+Number(x.settled_count||0)+'期 · 命中 '+Number(x.hit_count||0)+'期<br>当前连挂 '+Number(x.current_miss_streak||0)+'期 · 历史最长连挂 '+Number(x.max_miss_streak||0)+'期</div></div>').join("")||'<div class="empty">暂无 TOP 1 历史记录</div>')+'</article>';
-  }).join("");
- }catch(e){host.innerHTML='<div class="empty">TOP 1历史记录读取失败：'+e.message+'</div>'}
+  const [tops,results]=await Promise.all([
+   get("/racing_stage_best_lines?select=snapshot_target_period,stage_key,rank_no,model_key,position,market&rank_no=eq.1&order=snapshot_target_period.desc&limit=500"),
+   get("/racing_five_stage_results?select=stage_start_period,period,model_key,stage_key,position,market,hit&order=period.desc&limit=10000")
+  ]);
+  const topKeys=new Set(tops.map(x=>[x.snapshot_target_period,x.stage_key,x.model_key,x.position,x.market].join("|")));
+  const rows=results.filter(x=>topKeys.has([x.stage_start_period,x.stage_key,x.model_key,x.position,x.market].join("|")));
+  rows.sort((a,b)=>{const x=BigInt(a.period),y=BigInt(b.period);return x>y?-1:x<y?1:0});
+  host.innerHTML=rows.map(x=>'<tr><td>'+x.period+'</td><td>第'+x.position+'位</td><td>'+(x.market==="parity"?"单双":"大小")+'</td><td><b style="color:'+(x.hit?"var(--mint)":"#ff9c9c")+'">'+(x.hit?"命中":"不中")+'</b></td></tr>').join("")||'<tr><td colspan="4" class="empty">暂无已结算记录</td></tr>';
+ }catch(e){host.innerHTML='<tr><td colspan="4" class="empty">TOP 1记录读取失败：'+e.message+'</td></tr>'}
 }
 async function fiveModels(){
  const cards=$("fiveModelCards"),stats=$("fiveModelStats");
