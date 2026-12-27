@@ -162,12 +162,13 @@ const fiveModelMeta={
 const stageName={"1-3":"第一阶段（尾数1–3）","4-6":"第二阶段（尾数4–6）","7-0":"第三阶段（尾数7–0）"};
 
 const stageModelNames={recent_weighted:"模型一·近期加权",long_baseline:"模型二·长期基准",transition:"模型三·状态转移",momentum:"模型四·趋势动量",anti_streak:"模型五·反连挂"};
+function stageCycleStart(period){const d=Number(String(period).slice(-1));const offset=[1,2,3].includes(d)?d-1:([4,5,6].includes(d)?d-4:(d===7?0:(d===8?1:(d===9?2:3))));return (BigInt(period)-BigInt(offset)).toString();}
 let stageBestCache={lines:[],preds:[],stage:"",target:""};
 async function showStageLineDetail(key){
  const x=stageBestCache.lines.find((v)=>[v.model_key,v.position,v.market].join("|")===key);
  if(!x)return;
  const name=stageModelNames[x.model_key]||x.model_key,market=x.market==="parity"?"单双":"大小";
- const next=stageBestCache.preds.find(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market&&p.effective_from_period===stageBestCache.nextPeriod);
+ const next=stageBestCache.preds.find(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market&&p.stage_start_period===stageBestCache.nextStageStart);
  const recent=stageBestCache.results.filter(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market).sort((a,b)=>String(b.period).localeCompare(String(a.period))).slice(0,10);
  const panel=$("stageLineDetail");panel.style.display="block";
  panel.innerHTML='<div class="barhead"><div><h2>'+name+' · 第'+x.position+'位 · '+market+'</h2></div><button type="button" onclick="document.getElementById(\'stageLineDetail\').style.display=\'none\'">收起 ×</button></div>'+
@@ -189,11 +190,12 @@ async function stageBestLines(){
   const snap=rankRows[0].snapshot_target_period,stage=rankRows[0].stage_key;
   const lines=rankRows.filter(x=>x.snapshot_target_period===snap).sort((a,b)=>a.rank_no-b.rank_no);
   const nextPeriod=drawRows[0]?(BigInt(drawRows[0].period)+1n).toString():"";
-  stageBestCache={lines,preds,results,stage,target:snap,nextPeriod};
+  const nextStageStart=nextPeriod?stageCycleStart(nextPeriod):"";
+  stageBestCache={lines,preds,results,stage,target:snap,nextPeriod,nextStageStart};
   const stageLabel={"1-3":"第一阶段（尾数1–3）","4-6":"第二阶段（尾数4–6）","7-0":"第三阶段（尾数7–0）"}[stage]||stage;
   $("stageBestInfo").textContent=stageLabel+" · 阶段预测固定不变 · 记录按实际开奖逐期结算";
   body.innerHTML=lines.map(x=>{
-   const next=preds.find(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market&&p.effective_from_period===nextPeriod);
+   const next=preds.find(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market&&p.stage_start_period===stageCycleStart(nextPeriod));
    const recent=results.filter(p=>p.model_key===x.model_key&&Number(p.position)===Number(x.position)&&p.market===x.market).sort((a,b)=>String(b.period).localeCompare(String(a.period))).slice(0,10);
    const market=x.market==="parity"?"单双":"大小",key=[x.model_key,x.position,x.market].join("|");
    const record=recent.length?recent.map(p=>'<span class="stage-dot '+(p.hit?"hit":"miss")+'">'+String(p.period).slice(-3)+' '+(p.hit?"中":"挂")+'</span>').join(""):"<span class='tiny'>暂无记录</span>";
@@ -213,9 +215,10 @@ async function fiveModels(){
    get("/latest_draw?select=period&limit=1")
   ]);
   const latestPeriod=drawRows[0]?(BigInt(drawRows[0].period)+1n).toString():"—";
-  const latestPreds=preds.filter(x=>x.effective_from_period===latestPeriod);
+  const cycleStart=latestPeriod==="—"?"":stageCycleStart(latestPeriod);
+  const latestPreds=preds.filter(x=>x.stage_start_period===cycleStart);
   const activeStage=latestPreds[0]?.stage_key;
-  $("fiveModelSummary").textContent="当前阶段："+(stageName[activeStage]||"等待生成")+" · 阶段预测从"+latestPeriod+"期起生效 · "+preds.length+"条阶段预测";
+  $("fiveModelSummary").textContent="当前阶段："+(stageName[activeStage]||"等待生成")+" · 当前阶段起始期 "+(latestPreds[0]?.stage_start_period||"—")+" · "+preds.length+"条阶段预测";
   cards.innerHTML=models.map(m=>{
    const rows=latestPreds.filter(x=>x.model_key===m.model_key);
    const parity=rows.filter(x=>x.market==="parity").sort((a,b)=>a.position-b.position);
