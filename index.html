@@ -388,27 +388,27 @@ async function stageTopOneHistory(){
 async function moneySimRecords(){
  const body=$("moneyRecordRows"),summary=$("moneyRecordSummary");if(!body)return;
  try{
-  async function getAll(path){const out=[];let offset=0,batch=[];do{batch=await get(path+"&limit=1000&offset="+offset);out.push(...batch);offset+=batch.length}while(batch.length===1000);return out}
-  const [tops,results]=await Promise.all([
-   getAll("/racing_stage_best_lines?select=snapshot_target_period,stage_key,rank_no,model_key,position,market&rank_no=eq.1&order=snapshot_target_period.asc"),
-   getAll("/racing_five_stage_results?select=stage_start_period,period,model_key,stage_key,position,market,prediction,actual,hit&order=period.asc")
-  ]);
+  const response=await fetch(API+"/rpc/racing_money_sim_source",{method:"POST",headers:{...HEAD,"Content-Type":"application/json"},body:"{}"});
+  if(!response.ok)throw Error("数据库请求失败 "+response.status);
+  const source=await response.json();
+  if(!Array.isArray(source))throw Error("资金模拟数据格式异常");
   const groups=new Map();
-  for(const t of tops){const k=[t.snapshot_target_period,t.stage_key,t.model_key,t.position,t.market].join("|");groups.set(k,{top:t,rows:[]})}
-  for(const r of results){const k=[r.stage_start_period,r.stage_key,r.model_key,r.position,r.market].join("|");const g=groups.get(k);if(g)g.rows.push(r)}
+  for(const item of source){
+   const t=item.top;if(!t)continue;
+   const k=[t.snapshot_target_period,t.stage_key,t.model_key,t.position,t.market].join("|");
+   groups.set(k,{top:t,rows:Array.isArray(item.rows)?item.rows:[]});
+  }
   const stages=[...groups.values()].filter(g=>g.rows.length).sort((a,b)=>BigInt(a.top.snapshot_target_period)<BigInt(b.top.snapshot_target_period)?-1:1);
-  const byStage=new Map();
-  for(const g of stages){const key=[g.top.snapshot_target_period,g.top.stage_key,g.top.model_key,g.top.position,g.top.market].join("|");if(!byStage.has(key))byStage.set(key,g)}
-  const stageGroups=[...byStage.values()].sort((a,b)=>BigInt(a.top.snapshot_target_period)<BigInt(b.top.snapshot_target_period)?-1:1);
+  const stageGroups=[...stages].sort((a,b)=>BigInt(a.top.snapshot_target_period)<BigInt(b.top.snapshot_target_period)?-1:1);
   let nextStageBase=10,cumulative=0,betCount=0,hitCount=0,missCount=0,html=[];
   for(const g of stageGroups){
    const expected=g.top.stage_key==="7-0"?4:3;
    const ordered=g.rows.slice().sort((a,b)=>BigInt(a.period)<BigInt(b.period)?-1:1);
    if(ordered.length<expected)continue;
-   let stake=nextStageBase,lossCarry=0,stageHit=false;
+   let stake=nextStageBase,stageHit=false;
    for(const r of ordered.slice(0,expected)){
     const net=r.hit===true?stake*0.92:-stake;
-    cumulative+=net;betCount++;if(r.hit===true){hitCount++;stageHit=true}else{missCount++;lossCarry+=stake}
+    cumulative+=net;betCount++;if(r.hit===true){hitCount++;stageHit=true}else{missCount++}
     const market=r.market==="parity"?"单双":"大小";
     const actual=String(r.actual??"—").replace(/^"|"$/g,"");
     html.push("<tr><td>"+g.top.stage_key+"</td><td>"+r.period+"</td><td>第"+r.position+"位 · "+market+"</td><td>"+String(r.prediction??"—")+"</td><td>"+actual+"</td><td>"+stake.toLocaleString("en-US")+"</td><td style='color:"+(r.hit===true?"var(--mint)":"#ff9c9c")+"'>"+(r.hit===true?"命中":"未中")+"</td><td style='color:"+(net>=0?"var(--mint)":"#ff9c9c")+"'>"+(net>=0?"+":"")+net.toFixed(2)+"</td><td style='color:"+(cumulative>=0?"var(--mint)":"#ff9c9c")+"'>"+(cumulative>=0?"+":"")+cumulative.toFixed(2)+"</td></tr>");
